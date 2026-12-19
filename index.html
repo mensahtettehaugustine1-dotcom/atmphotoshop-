@@ -27,6 +27,7 @@ h2{font-size:32px;margin:0 0 8px}
 .reveal.show{opacity:1;transform:none}
 .gallery{display:flex;flex-direction:column;gap:18px;max-width:720px;margin:auto}
 .gallery img{width:100%;border-radius:20px;display:block;box-shadow:0 12px 30px #000a;cursor:pointer}
+.dl{display:block;background:#22c55e;color:#000;padding:13px;border-radius:12px;font-weight:bold;text-decoration:none;margin-top:-8px}
 .about{max-width:720px;margin:auto;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:24px;overflow:hidden;text-align:left}
 .about img{width:100%;display:block}
 .about div{padding:26px}
@@ -52,7 +53,7 @@ label{display:block;margin-top:12px;color:#ccc;font-size:14px}
 .check input{width:auto}
 details{background:#1c1c1c;padding:17px;border-radius:14px;max-width:620px;margin:10px auto;text-align:left}
 summary{font-weight:bold;color:var(--brand);cursor:pointer}
-#msg,#rmsg,#cmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
+#msg,#rmsg,#cmsg,#pmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
 #wa{display:none;text-align:center;background:#25d366;color:#fff;padding:14px;border-radius:11px;text-decoration:none;font-weight:bold;margin:7px 0}
 #receipt{display:none;background:#fff;color:#111;border-radius:18px;padding:26px;margin:16px 0;text-align:left}
 #receipt h3{margin:0;color:#111;font-size:24px}
@@ -67,7 +68,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <script src="https://js.paystack.co/v2/inline.js"></script>
 </head>
 <body>
-<nav><b id="navName">ATM Photography</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#book">Book</a><a class="admin" href="admin.html">Admin</a></div></nav>
+<nav><b id="navName">ATM Photography</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#myphotos">My Photos</a><a href="#book">Book</a><a class="admin" href="admin.html">Admin</a></div></nav>
 <header id="heroBox"><h1 id="bizName">ATM Photography</h1><p id="tagline"></p><div><a class="btn" href="#book">Book a Shoot</a><a class="btn btn2" id="igBtn" target="_blank">Instagram</a></div></header>
 <section id="about" class="reveal"><h2>About Me</h2><p class="sub">The person behind the camera</p><div class="about"><img id="aboutImg"><div><h3 id="aboutName"></h3><p id="aboutText"></p><p>📍 <span class="loc"></span> &nbsp;•&nbsp; 📸 Portraits, Events & Weddings</p><a class="btn" href="#book">Book With Me</a></div></div></section>
 <section id="work" class="reveal"><h2>Our Work</h2><p class="sub">Tap a photo to view full screen</p><div class="gallery" id="gallery"></div></section>
@@ -95,11 +96,19 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <button class="red" onclick="cancelBooking()">Cancel My Booking</button>
 <p id="cmsg"></p>
 </div></section>
+<section id="myphotos" class="reveal"><h2>🖼️ My Photos</h2><p class="sub">Enter your code to view your private gallery</p><div class="card">
+<label>Booking code</label><input id="pcode" placeholder="ATM-1234">
+<label>Phone used to book</label><input id="pphone" placeholder="055 123 4567">
+<button onclick="viewGallery()">View My Photos</button>
+<p id="pmsg"></p>
+</div>
+<div class="gallery" id="clientGallery" style="margin-top:22px"></div>
+</section>
 <section class="reveal"><h2>Questions</h2>
 <details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit online or to MoMo <span class="momo"></span>.</p></details>
 <details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed after deposit.</p></details>
 <details><summary>Can I reschedule?</summary><p>Yes, message us on WhatsApp at least 24 hours before your shoot.</p></details>
-<details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days.</p></details>
+<details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days in My Photos above.</p></details>
 <details><summary>Where are you located?</summary><p><span class="loc"></span>. We also travel for events and weddings.</p></details>
 </section>
 <section class="reveal"><h2>Ratings</h2><p class="sub">What clients say</p><div id="reviews"></div><div class="card">
@@ -154,16 +163,14 @@ async function loadSettings(){try{var d=await db.collection("settings").doc("sit
 loadSettings();
 function showReceipt(b){
 var r=document.getElementById("receipt");
-r.innerHTML="<h3>📸 "+S.bizName+"</h3><p>"+S.location+" • "+S.phone+"</p><hr><p>BOOKING RECEIPT</p><div class='code'>"+b.code+"</div><p><b>Name:</b> "+b.name+"<br><b>Phone:</b> "+b.phone+"<br><b>Package:</b> "+b.packageName+"<br><b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br><b>Date:</b> "+b.date+" at "+b.time+"</p><hr><p><b>Total:</b> "+S.currency+b.total+"<br><b>Deposit:</b> "+S.currency+b.deposit+"<br><b>Status:</b> "+b.status+(b.payRef?"<br><b>Payment ref:</b> "+b.payRef:"")+"</p><hr><p>Keep this code to check, pay or cancel your booking. Thank you! 🙏</p>";
+r.innerHTML="<h3>📸 "+S.bizName+"</h3><p>"+S.location+" • "+S.phone+"</p><hr><p>BOOKING RECEIPT</p><div class='code'>"+b.code+"</div><p><b>Name:</b> "+b.name+"<br><b>Phone:</b> "+b.phone+"<br><b>Package:</b> "+b.packageName+"<br><b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br><b>Date:</b> "+b.date+" at "+b.time+"</p><hr><p><b>Total:</b> "+S.currency+b.total+"<br><b>Deposit:</b> "+S.currency+b.deposit+"<br><b>Status:</b> "+b.status+(b.payRef?"<br><b>Payment ref:</b> "+b.payRef:"")+"</p><hr><p>Keep this code to check, pay, cancel or view your photos. Thank you! 🙏</p>";
 r.style.display="block";document.getElementById("printBtn").style.display="block";
 }
 function payDeposit(b){
 if(!b){alert("Book first, then pay.");return;}
 var email=b.email||document.getElementById("email").value.trim();
 if(!email||email.indexOf("@")<1){email=prompt("Enter your email for payment receipt:");if(!email)return;}
-var handler=PaystackPop.setup({
-key:PAYSTACK_KEY,email:email,amount:Math.round(Number(b.deposit)*100),currency:"GHS",
-ref:b.code+"-"+Date.now(),
+var handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:Math.round(Number(b.deposit)*100),currency:"GHS",ref:b.code+"-"+Date.now(),
 metadata:{custom_fields:[{display_name:"Booking Code",variable_name:"code",value:b.code},{display_name:"Phone",variable_name:"phone",value:b.phone}]},
 callback:function(response){
 b.status="Paid";b.payRef=response.reference;b.email=email;
@@ -171,12 +178,10 @@ db.collection("bookings").doc(b.code).update({status:"Paid",payRef:response.refe
 notifyTelegram("💰 DEPOSIT PAID ONLINE!\n\nName: "+b.name+"\nCode: "+b.code+"\nAmount: "+S.currency+b.deposit+"\nRef: "+response.reference+"\nDate: "+b.date+" at "+b.time);
 document.getElementById("msg").textContent="✅ Deposit paid! Booking "+b.code+" is confirmed.";
 document.getElementById("cmsg").textContent="✅ Deposit paid! Booking "+b.code+" is confirmed.";
-document.getElementById("payBtn").style.display="none";
-document.getElementById("cpayBtn").style.display="none";
+document.getElementById("payBtn").style.display="none";document.getElementById("cpayBtn").style.display="none";
 showReceipt(b);
 },
-onClose:function(){document.getElementById("msg").textContent="Payment not completed. You can pay again with the green button.";}
-});
+onClose:function(){document.getElementById("msg").textContent="Payment not completed. You can pay again with the green button.";}});
 handler.openIframe();
 }
 async function book(){
@@ -232,6 +237,28 @@ await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time
 notifyTelegram("❌ BOOKING CANCELLED\n\nName: "+b.name+"\nPhone: "+b.phone+"\nCode: "+b.code+"\nDate: "+b.date+" at "+b.time);
 out.textContent="✅ Booking "+b.code+" cancelled. That time is now free.";
 document.getElementById("cpayBtn").style.display="none";
+}catch(e){out.textContent="Error: "+e.message;}
+}
+async function viewGallery(){
+var code=document.getElementById("pcode").value.trim().toUpperCase();
+var phone=document.getElementById("pphone").value.trim();
+var out=document.getElementById("pmsg");
+var box=document.getElementById("clientGallery");
+box.innerHTML="";
+if(!code||!phone){out.textContent="Enter your code and phone number.";return;}
+out.textContent="Loading your photos...";
+try{
+var bd=await db.collection("bookings").doc(code).get();
+if(!bd.exists){out.textContent="No booking found for "+code;return;}
+if(cleanPhone(bd.data().phone)!==cleanPhone(phone)){out.textContent="Phone number does not match this booking.";return;}
+var gd=await db.collection("galleries").doc(code).get();
+if(!gd.exists){out.textContent="Your photos are not ready yet. Check again soon 📸";return;}
+var g=gd.data();
+var photos=(g.photos||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
+out.textContent="✅ Welcome "+(g.name||bd.data().name)+"! "+photos.length+" photo(s) ready.";
+box.innerHTML=photos.map(function(p,i){
+return "<img src='"+p+"' onclick=\"openPhoto('"+p+"')\"><a class='dl' href='"+p+"' target='_blank' download>⬇️ Download Photo "+(i+1)+"</a>";
+}).join("");
 }catch(e){out.textContent="Error: "+e.message;}
 }
 async function rate(){
