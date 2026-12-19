@@ -1,23 +1,30 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATM Photography</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0d0d">
 <style>
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#0d0d0d;color:#fff}
 header{padding:70px 20px;text-align:center;background:linear-gradient(#000a,#000a),url(https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200) center/cover}
 h1{font-size:42px;margin:0}h1 span{color:#f5c518}
-.btn{display:inline-block;background:#f5c518;color:#000;padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;margin-top:15px}
+.btn{display:inline-block;background:#f5c518;color:#000;padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;margin:8px 4px}
+.btn2{background:#222;color:#fff;border:1px solid #f5c518}
 section{padding:40px 20px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:auto}
 .grid img{width:100%;height:200px;object-fit:cover;border-radius:12px}
-.card{background:#1c1c1c;padding:24px;border-radius:16px;max-width:420px;margin:auto;text-align:left}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
+.card{background:#1c1c1c;padding:24px;border-radius:16px;max-width:420px;margin:12px auto;text-align:left}
+input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
 button{background:#f5c518;font-weight:bold}
-#msg{color:#f5c518;font-weight:bold;text-align:center}
+label{display:block;margin-top:10px}
+.check{display:block;background:#222;padding:10px;border-radius:9px;margin:6px 0}
+.check input{width:auto}
+details{background:#1c1c1c;padding:16px;border-radius:12px;max-width:600px;margin:10px auto;text-align:left}
+summary{font-weight:bold;color:#f5c518}
+#msg,#rmsg{color:#f5c518;font-weight:bold;text-align:center}
 #wa{display:none;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:9px;text-decoration:none;font-weight:bold}
-footer{padding:25px;text-align:center;color:#aaa}
+footer{padding:25px;text-align:center;color:#aaa}footer a{color:#f5c518}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -27,6 +34,7 @@ footer{padding:25px;text-align:center;color:#aaa}
 <h1>ATM <span>Photography</span></h1>
 <p>Portraits • Events • Weddings in Accra, Ghana</p>
 <a class="btn" href="#book">Book a Shoot</a>
+<a class="btn btn2" href="https://instagram.com/atm_5826" target="_blank">Instagram @atm_5826</a>
 </header>
 <section><h2>Our Work</h2><div class="grid">
 <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600">
@@ -44,36 +52,84 @@ footer{padding:25px;text-align:center;color:#aaa}
 <div class="card"><h3>Premium</h3><h2>GH₵2000</h2><p>Half day shoot<br>50 edited photos</p></div>
 </div></section>
 <section id="book"><h2>Book a Shoot</h2><div class="card">
-<input id="name" placeholder="Your name">
-<input id="phone" placeholder="Phone / WhatsApp">
+<label>Full name</label><input id="name" placeholder="Your name">
+<label>Phone / WhatsApp</label><input id="phone" placeholder="055 123 4567">
+<label>Package</label>
 <select id="package">
 <option value="500">Basic - GH₵500</option>
 <option value="1000">Standard - GH₵1000</option>
 <option value="2000">Premium - GH₵2000</option>
 </select>
+<label>Add-ons</label>
+<label class="check"><input type="checkbox" class="extra" value="100" data-name="Extra outfit"> Extra outfit +GH₵100</label>
+<label class="check"><input type="checkbox" class="extra" value="150" data-name="Makeup"> Makeup +GH₵150</label>
+<label class="check"><input type="checkbox" class="extra" value="200" data-name="Drone shots"> Drone shots +GH₵200</label>
 <label>Date</label><input id="date" type="date">
-<label>Time</label><input id="time" type="time">
+<label>Time</label>
+<select id="time"><option>09:00</option><option>11:00</option><option>13:00</option><option>15:00</option><option>17:00</option></select>
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
-<footer>ATM Photography • Accra • 0550821570</footer>
+<section><h2>Questions</h2>
+<details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit to MoMo 0550821570.</p></details>
+<details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed after deposit.</p></details>
+<details><summary>Can I reschedule?</summary><p>Yes, message us on WhatsApp at least 24 hours before your shoot.</p></details>
+<details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days.</p></details>
+<details><summary>Where are you located?</summary><p>Accra, Ghana. We also travel for events and weddings.</p></details>
+</section>
+<section><h2>Ratings</h2>
+<div id="reviews"></div>
+<div class="card">
+<label>Your name</label><input id="rname" placeholder="Your name">
+<label>Your rating</label>
+<select id="stars"><option value="5">★★★★★ 5</option><option value="4">★★★★ 4</option><option value="3">★★★ 3</option><option value="2">★★ 2</option><option value="1">★ 1</option></select>
+<label>Your comment</label><textarea id="comment" placeholder="How was your shoot?"></textarea>
+<button onclick="rate()">Send Rating</button>
+<p id="rmsg"></p>
+</div></section>
+<footer>ATM Photography • Accra • 0550821570<br><a href="https://instagram.com/atm_5826" target="_blank">@atm_5826 on Instagram</a></footer>
 <script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+document.getElementById("date").min=new Date().toISOString().split("T")[0];
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore();
 async function book(){
 var name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),pkg=document.getElementById("package"),date=document.getElementById("date").value,time=document.getElementById("time").value,msg=document.getElementById("msg");
 if(!name||!phone||!date||!time){msg.textContent="Please fill name, phone, date and time.";return;}
-var total=Number(pkg.value),deposit=total/2,pname=pkg.options[pkg.selectedIndex].text;
-msg.textContent="Saving...";
+var extras=[],extraTotal=0;
+document.querySelectorAll(".extra:checked").forEach(function(x){extras.push(x.dataset.name);extraTotal+=Number(x.value);});
+var total=Number(pkg.value)+extraTotal,deposit=total/2,pname=pkg.options[pkg.selectedIndex].text;
+var code="ATM-"+Math.floor(1000+Math.random()*9000),slotId=date+"_"+time;
+msg.textContent="Checking slot...";
 try{
-await db.collection("bookings").add({name:name,phone:phone,package:pname,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
-msg.textContent="Thanks "+name+"! Saved. Pay deposit GH₵"+deposit+" to MoMo 0550821570, then tap WhatsApp below.";
+var slot=await db.collection("slots").doc(slotId).get();
+if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date+" at "+time+" is already booked. Pick another time.";return;}
+await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
+await db.collection("bookings").doc(code).set({code:code,name:name,phone:phone,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
+msg.textContent="Thanks "+name+"! Code: "+code+". Pay deposit GH₵"+deposit+" to MoMo 0550821570, then tap WhatsApp below.";
 var wa=document.getElementById("wa");
-wa.href="https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Photography, I am "+name+". I booked "+pname+" on "+date+" at "+time+". Deposit GH₵"+deposit);
+wa.href="https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Photography, I am "+name+". Code "+code+". I booked "+pname+" on "+date+" at "+time+". Add-ons: "+(extras.join(", ")||"None")+". Total GH₵"+total+", deposit GH₵"+deposit);
 wa.style.display="block";
 }catch(e){msg.textContent="Error: "+e.message;}
 }
+async function rate(){
+var name=document.getElementById("rname").value.trim(),stars=Number(document.getElementById("stars").value),comment=document.getElementById("comment").value.trim();
+if(!name||!comment){document.getElementById("rmsg").textContent="Please add your name and comment.";return;}
+try{
+await db.collection("reviews").add({name:name,stars:stars,comment:comment,createdAt:new Date().toISOString()});
+document.getElementById("rmsg").textContent="Thank you for rating us!";
+loadReviews();
+}catch(e){document.getElementById("rmsg").textContent="Error: "+e.message;}
+}
+async function loadReviews(){
+try{
+var snap=await db.collection("reviews").get(),html="";
+snap.forEach(function(d){var r=d.data();html+="<div class='card'><b>"+"★".repeat(r.stars)+"</b><p>"+r.comment+"</p><small>"+r.name+"</small></div>";});
+document.getElementById("reviews").innerHTML=html||"<p>No ratings yet. Be the first.</p>";
+}catch(e){}
+}
+loadReviews();
 </script>
 </body>
 </html>
