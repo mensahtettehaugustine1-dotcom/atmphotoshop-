@@ -67,6 +67,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://js.paystack.co/v2/inline.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 </head>
 <body>
 <nav><b id="navName">ATM Photography</b><div><a href="#work">Work</a><a href="#about">About</a><a href="#myphotos">My Photos</a><a href="#book">Book</a><a class="admin" href="admin.html">Admin</a></div></nav>
@@ -132,6 +133,12 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 document.querySelectorAll(".reveal").forEach(function(x){io.observe(x);});
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore();
+emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
+function sendClientEmail(b,subject,lines){
+if(!b||!b.email)return;
+var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
+emailjs.send("service_190b55a","template_pyhi3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
+}
 var PAYSTACK_KEY="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee";
 var currentBooking=null,checkedBooking=null;
 var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
@@ -183,6 +190,7 @@ callback:function(response){
 b.status="Paid";b.payRef=response.reference;b.email=email;
 db.collection("bookings").doc(b.code).update({status:"Paid",payRef:response.reference,email:email});
 notifyTelegram("💰 DEPOSIT PAID ONLINE!\n\nName: "+b.name+"\nCode: "+b.code+"\nAmount: "+S.currency+b.deposit+"\nRef: "+response.reference+"\nDate: "+b.date+" at "+b.time);
+sendClientEmail(b,"✅ Deposit Paid - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","✅ Your deposit is paid and your shoot is CONFIRMED!","","<b>Code:</b> "+b.code,"<b>Date:</b> "+b.date+" at "+b.time,"<b>Package:</b> "+b.packageName,"<b>Deposit paid:</b> "+S.currency+b.deposit,"<b>Balance:</b> "+S.currency+(b.total-b.deposit),"","See you there! 📸","<b>"+S.bizName+"</b> • "+S.phone]);
 document.getElementById("msg").textContent="✅ Deposit paid! Booking "+b.code+" is confirmed.";
 document.getElementById("cmsg").textContent="✅ Deposit paid! Booking "+b.code+" is confirmed.";
 document.getElementById("payBtn").style.display="none";document.getElementById("cpayBtn").style.display="none";
@@ -208,7 +216,8 @@ await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,stat
 currentBooking={code:code,name:name,phone:phone,email:email,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()};
 await db.collection("bookings").doc(code).set(currentBooking);
 notifyTelegram("📸 NEW BOOKING!\n\nName: "+name+"\nPhone: "+phone+"\nCode: "+code+"\nPackage: "+pname+"\nDate: "+date+" at "+time+"\nAdd-ons: "+(extras.join(", ")||"None")+"\nTotal: "+S.currency+total+"\nDeposit: "+S.currency+deposit);
-msg.textContent="✅ Booking received! Now pay deposit to confirm 👇";
+sendClientEmail(currentBooking,"📸 Booking Received - "+code+" | "+S.bizName,["Hello "+name+",","","Thank you for booking with <b>"+S.bizName+"</b>!","","<b>Code:</b> "+code,"<b>Date:</b> "+date+" at "+time,"<b>Package:</b> "+pname,"<b>Add-ons:</b> "+(extras.join(", ")||"None"),"<b>Total:</b> "+S.currency+total,"<b>Deposit:</b> "+S.currency+deposit,"","Please pay the deposit on our website to confirm your slot. Keep your code safe.","<b>"+S.bizName+"</b> • "+S.phone]);
+msg.textContent="✅ Booking received! Check your email. Now pay deposit to confirm 👇";
 showReceipt(currentBooking);
 var pb=document.getElementById("payBtn");pb.textContent="💳 Pay Deposit "+S.currency+deposit+" Online";pb.style.display="block";
 var wa=document.getElementById("wa");
@@ -252,6 +261,7 @@ await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time
 await db.collection("slots").doc(newSlotId).set({date:newDate,time:newTime,code:b.code,status:"Booked"});
 await db.collection("bookings").doc(b.code).update({date:newDate,time:newTime});
 notifyTelegram("🔄 BOOKING RESCHEDULED\n\nName: "+b.name+"\nPhone: "+b.phone+"\nCode: "+b.code+"\nFrom: "+b.date+" at "+b.time+"\nTo: "+newDate+" at "+newTime);
+sendClientEmail(b,"🔄 Booking Rescheduled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking has been rescheduled.","","<b>Code:</b> "+b.code,"<b>From:</b> "+b.date+" at "+b.time,"<b>To:</b> "+newDate+" at "+newTime,"","<b>"+S.bizName+"</b> • "+S.phone]);
 out.textContent="✅ Rescheduled! "+b.code+" is now "+newDate+" at "+newTime;
 checkedBooking=Object.assign({},b,{date:newDate,time:newTime});
 }catch(e){out.textContent="Error: "+e.message;}
@@ -265,6 +275,7 @@ if(!confirm("Cancel booking "+b.code+" on "+b.date+" at "+b.time+"?"))return;
 await db.collection("bookings").doc(b.code).update({status:"Cancelled"});
 await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time,code:b.code,status:"Cancelled"},{merge:true});
 notifyTelegram("❌ BOOKING CANCELLED\n\nName: "+b.name+"\nPhone: "+b.phone+"\nCode: "+b.code+"\nDate: "+b.date+" at "+b.time);
+sendClientEmail(b,"❌ Booking Cancelled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking <b>"+b.code+"</b> on "+b.date+" at "+b.time+" has been cancelled.","","To book again, visit our website or WhatsApp us.","<b>"+S.bizName+"</b> • "+S.phone]);
 out.textContent="✅ Booking "+b.code+" cancelled. That time is now free.";
 document.getElementById("cpayBtn").style.display="none";
 }catch(e){out.textContent="Error: "+e.message;}
