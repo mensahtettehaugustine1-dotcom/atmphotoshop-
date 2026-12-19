@@ -137,11 +137,12 @@ emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
 function sendClientEmail(b,subject,lines){
 if(!b||!b.email)return;
 var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
-emailjs.send("service_190b55a","template_pyhl3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
+emailjs.init({publicKey:S.emailPublicKey||"5v9x0yXQW3_k4sEAe"});
+emailjs.send(S.emailServiceId||"service_190b55a",S.emailTemplateId||"template_pyhl3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
 }
 var PAYSTACK_KEY="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee";
 var currentBooking=null,checkedBooking=null;
-var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",emailPublicKey:"5v9x0yXQW3_k4sEAe",emailServiceId:"service_190b55a",emailTemplateId:"template_pyhl3rq",paystackKey:"pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 var slideTimer=null;
 function notifyTelegram(text){fetch("https://api.telegram.org/bot9145848459:AAGk10CVUwWIiyoBaAbhNK2dveq3TZ0CYfw/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:"9148230200",text:text})}).catch(function(){});}
 function openPhoto(src){document.getElementById("lightImg").src=src;document.getElementById("lightbox").style.display="flex";}
@@ -173,7 +174,7 @@ var timeOpts=(S.times||"09:00").split(",").map(function(t){t=t.trim();return "<o
 document.getElementById("time").innerHTML=timeOpts;
 document.getElementById("rtime").innerHTML=timeOpts;
 }
-async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists)S=Object.assign({},S,d.data());}catch(e){}applySettings();}
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists){var data=d.data();Object.keys(data).forEach(function(k){if(data[k]!=="")S[k]=data[k];});}}catch(e){}applySettings();}
 loadSettings();
 function showReceipt(b){
 var r=document.getElementById("receipt");
@@ -184,7 +185,7 @@ function payDeposit(b){
 if(!b){alert("Book first, then pay.");return;}
 var email=b.email||document.getElementById("email").value.trim();
 if(!email||email.indexOf("@")<1){email=prompt("Enter your email for payment receipt:");if(!email)return;}
-var handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:Math.round(Number(b.deposit)*100),currency:"GHS",ref:b.code+"-"+Date.now(),
+var handler=PaystackPop.setup({key:S.paystackKey||PAYSTACK_KEY,email:email,amount:Math.round(Number(b.deposit)*100),currency:"GHS",ref:b.code+"-"+Date.now(),
 metadata:{custom_fields:[{display_name:"Booking Code",variable_name:"code",value:b.code},{display_name:"Phone",variable_name:"phone",value:b.phone}]},
 callback:function(response){
 b.status="Paid";b.payRef=response.reference;b.email=email;
