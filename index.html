@@ -1,52 +1,36 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATM Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATM Photography</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b0b0f;color:#fff}
-header{padding:18px;text-align:center;background:#14141c}
-header h1{margin:0;color:#f5c542;letter-spacing:2px}
-header p{margin:6px 0 0;color:#ccc}
-section{padding:20px;max-width:900px;margin:auto}
-h2{color:#f5c542}
-.card{background:#171722;border:1px solid #2a2a3a;border-radius:14px;padding:16px;margin:12px 0}
-button{background:#f5c542;color:#000;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;width:100%}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 14px;border-radius:10px;border:1px solid #333;background:#101018;color:#fff}
-label{font-weight:bold}
+body{font-family:Arial;margin:0;background:#111;color:#fff;text-align:center}
+header{padding:40px 20px}
+section{padding:20px}
+.card{background:#222;padding:20px;border-radius:12px;max-width:400px;margin:auto}
+input,select,button{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:0;font-size:16px}
+button{background:#f5c518;font-weight:bold}
+#msg{color:#f5c518;font-weight:bold}
 </style>
 </head>
 <body>
-<header>
-<h1>ATM STUDIO</h1>
-<p>Photography in Accra</p>
-</header>
-<section>
-<h2>Packages</h2>
-<div class="card"><h3>Basic</h3><p>GH₵300</p></div>
-<div class="card"><h3>Standard</h3><p>GH₵500</p></div>
-<div class="card"><h3>Premium</h3><p>GH₵800</p></div>
-</section>
+<header><h1>ATM Photography</h1><p>Accra, Ghana</p></header>
 <section>
 <h2>Book a Shoot</h2>
-<label>Your name</label>
-<input id="name" placeholder="Full name">
-<label>Phone / WhatsApp</label>
-<input id="phone" placeholder="024...">
-<label>Package</label>
+<div class="card">
+<input id="name" placeholder="Your name">
+<input id="phone" placeholder="Phone / WhatsApp">
 <select id="package">
-<option value="300">Basic - GH₵300</option>
-<option value="500">Standard - GH₵500</option>
-<option value="800">Premium - GH₵800</option>
+<option value="500">Basic - GH₵500</option>
+<option value="1000">Standard - GH₵1000</option>
+<option value="2000">Premium - GH₵2000</option>
 </select>
-<label>Date</label>
 <input id="date" type="date">
-<label>Time</label>
 <input id="time" type="time">
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
+</div>
 </section>
 <script>
 function book(){
@@ -60,9 +44,8 @@ if(!name||!phone||!date||!time){
 msg.textContent="Please fill name, phone, date and time.";
 return;
 }
-var total=Number(pkg.value);
-var deposit=Math.round(total/2);
-msg.textContent="Thanks "+name+"! "+pkg.options[pkg.selectedIndex].text+" on "+date+" at "+time+". Deposit: GH₵"+deposit;
+var deposit=Math.round(Number(pkg.value)/2);
+msg.textContent="Thanks "+name+"! Booked for "+date+" at "+time+". Deposit: GH₵"+deposit;
 }
 </script>
 </body>
