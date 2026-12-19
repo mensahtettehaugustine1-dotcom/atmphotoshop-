@@ -7,39 +7,64 @@
 <meta name="theme-color" content="#0d0d0d">
 <style>
 :root{--brand:#f5c518}
-*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#0d0d0d;color:#fff}
-header{padding:70px 20px;text-align:center;background:linear-gradient(#000a,#000a),url(https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200) center/cover}
-h1{font-size:42px;margin:0;color:var(--brand)}
-.btn{display:inline-block;background:var(--brand);color:#000;padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;margin:8px 4px}
-.btn2{background:#222;color:#fff;border:1px solid var(--brand)}
-section{padding:40px 20px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:auto}
-.grid img{width:100%;height:200px;object-fit:cover;border-radius:12px}
-.card{background:#1c1c1c;padding:24px;border-radius:16px;max-width:420px;margin:12px auto;text-align:left}
-input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
-button{background:var(--brand);font-weight:bold}
-label{display:block;margin-top:10px}
-.check{display:block;background:#222;padding:10px;border-radius:9px;margin:6px 0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;margin:0;background:#0d0d0d;color:#fff}
+nav{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d0d0dee;backdrop-filter:blur(8px);border-bottom:1px solid #222}
+nav b{color:var(--brand);font-size:18px}
+nav a{color:#fff;text-decoration:none;margin-left:14px;font-size:14px}
+nav a.admin{background:var(--brand);color:#000;padding:9px 16px;border-radius:20px;font-weight:bold}
+header{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 20px;background:linear-gradient(#0009,#000c),url(https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200) center/cover}
+h1{font-size:52px;margin:0;color:var(--brand);letter-spacing:1px}
+header p{font-size:18px;color:#eee;max-width:520px;line-height:1.5}
+.btn{display:inline-block;background:var(--brand);color:#000;padding:15px 32px;border-radius:30px;font-weight:bold;text-decoration:none;margin:8px 4px}
+.btn2{background:#ffffff18;color:#fff;border:1px solid var(--brand)}
+section{padding:55px 20px;text-align:center}
+h2{font-size:32px;margin:0 0 8px}
+.sub{color:#aaa;margin:0 0 28px}
+.gallery{columns:2;column-gap:12px;max-width:1000px;margin:auto}
+@media(min-width:700px){.gallery{columns:3}}
+.gallery img{width:100%;margin-bottom:12px;border-radius:16px;display:block;break-inside:avoid;transition:.3s}
+.gallery img:hover{transform:scale(1.02)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1000px;margin:auto}
+.pack{background:linear-gradient(160deg,#222,#151515);border:1px solid #333;padding:30px 22px;border-radius:20px;text-align:center}
+.pack h3{margin:0;color:#ccc;letter-spacing:2px;text-transform:uppercase;font-size:14px}
+.pack h2{color:var(--brand);font-size:38px;margin:14px 0}
+.pack p{color:#bbb;line-height:1.6}
+.card{background:#1c1c1c;border:1px solid #2a2a2a;padding:26px;border-radius:20px;max-width:440px;margin:12px auto;text-align:left;box-shadow:0 10px 30px #0008}
+input,select,button,textarea{width:100%;padding:14px;margin:7px 0;border-radius:11px;border:1px solid #333;background:#111;color:#fff;font-size:16px}
+button{background:var(--brand);color:#000;font-weight:bold;border:0;cursor:pointer}
+label{display:block;margin-top:12px;color:#ccc;font-size:14px}
+.check{display:block;background:#222;padding:11px;border-radius:10px;margin:6px 0}
 .check input{width:auto}
-details{background:#1c1c1c;padding:16px;border-radius:12px;max-width:600px;margin:10px auto;text-align:left}
-summary{font-weight:bold;color:var(--brand)}
-#msg,#rmsg,#cmsg{color:var(--brand);font-weight:bold;text-align:center}
-#wa{display:none;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:9px;text-decoration:none;font-weight:bold}
-footer{padding:25px;text-align:center;color:#aaa}footer a{color:var(--brand)}
+details{background:#1c1c1c;padding:17px;border-radius:14px;max-width:620px;margin:10px auto;text-align:left}
+summary{font-weight:bold;color:var(--brand);cursor:pointer}
+#msg,#rmsg,#cmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
+#wa{display:none;text-align:center;background:#25d366;color:#fff;padding:14px;border-radius:11px;text-decoration:none;font-weight:bold}
+footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}footer a{color:var(--brand)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+<nav>
+<b id="navName">ATM Photography</b>
+<div>
+<a href="#work">Work</a>
+<a href="#book">Book</a>
+<a class="admin" href="admin.html">Admin Login</a>
+</div>
+</nav>
 <header id="heroBox">
 <h1 id="bizName">ATM Photography</h1>
 <p id="tagline"></p>
+<div>
 <a class="btn" href="#book">Book a Shoot</a>
 <a class="btn btn2" id="igBtn" target="_blank">Instagram</a>
+</div>
 </header>
-<section><h2>Our Work</h2><div class="grid" id="gallery"></div></section>
-<section><h2>Packages</h2><div class="grid" id="packages"></div></section>
-<section id="book"><h2>Book a Shoot</h2><div class="card">
+<section id="work"><h2>Our Work</h2><p class="sub">Recent shoots</p><div class="gallery" id="gallery"></div></section>
+<section><h2>Packages</h2><p class="sub">Pick what fits your shoot</p><div class="grid" id="packages"></div></section>
+<section id="book"><h2>Book a Shoot</h2><p class="sub">Pick a date, we confirm on WhatsApp</p><div class="card">
 <label>Full name</label><input id="name" placeholder="Your name">
 <label>Phone / WhatsApp</label><input id="phone" placeholder="055 123 4567">
 <label>Package</label><select id="package"></select>
@@ -62,7 +87,7 @@ footer{padding:25px;text-align:center;color:#aaa}footer a{color:var(--brand)}
 <details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days.</p></details>
 <details><summary>Where are you located?</summary><p><span class="loc"></span>. We also travel for events and weddings.</p></details>
 </section>
-<section><h2>Ratings</h2>
+<section><h2>Ratings</h2><p class="sub">What clients say</p>
 <div id="reviews"></div>
 <div class="card">
 <label>Your name</label><input id="rname" placeholder="Your name">
@@ -81,9 +106,10 @@ var db=firebase.firestore();
 var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 function applySettings(){
 document.documentElement.style.setProperty("--brand",S.color||"#f5c518");
-if(S.hero)document.getElementById("heroBox").style.background="linear-gradient(#000a,#000a),url("+S.hero+") center/cover";
+if(S.hero)document.getElementById("heroBox").style.background="linear-gradient(#0009,#000c),url("+S.hero+") center/cover";
 document.title=S.bizName;
 document.getElementById("bizName").textContent=S.bizName;
+document.getElementById("navName").textContent=S.bizName;
 document.getElementById("tagline").textContent=S.tagline;
 document.getElementById("footName").textContent=S.bizName;
 document.getElementById("footPhone").textContent=S.phone;
@@ -95,7 +121,7 @@ document.getElementById("igFoot").href=ig;document.getElementById("igFoot").text
 var photos=(S.photos||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
 document.getElementById("gallery").innerHTML=photos.map(function(p){return "<img src='"+p+"'>";}).join("");
 var packs=[[S.p1name,S.p1price,S.p1desc],[S.p2name,S.p2price,S.p2desc],[S.p3name,S.p3price,S.p3desc]];
-document.getElementById("packages").innerHTML=packs.map(function(p){return "<div class='card'><h3>"+p[0]+"</h3><h2>"+S.currency+p[1]+"</h2><p>"+p[2]+"</p></div>";}).join("");
+document.getElementById("packages").innerHTML=packs.map(function(p){return "<div class='pack'><h3>"+p[0]+"</h3><h2>"+S.currency+p[1]+"</h2><p>"+p[2]+"</p><a class='btn' href='#book'>Book</a></div>";}).join("");
 document.getElementById("package").innerHTML=packs.map(function(p){return "<option value='"+p[1]+"'>"+p[0]+" - "+S.currency+p[1]+"</option>";}).join("");
 var adds=[[S.a1name,S.a1price],[S.a2name,S.a2price],[S.a3name,S.a3price]];
 document.getElementById("addons").innerHTML=adds.map(function(a){return "<label class='check'><input type='checkbox' class='extra' value='"+a[1]+"' data-name='"+a[0]+"'> "+a[0]+" +"+S.currency+a[1]+"</label>";}).join("");
