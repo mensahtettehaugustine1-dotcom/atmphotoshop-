@@ -5,44 +5,93 @@
 <title>ATM Admin</title>
 <style>
 body{font-family:Arial;background:#0d0d0d;color:#fff;padding:20px}
-.card{background:#1c1c1c;padding:16px;border-radius:12px;margin:12px auto;max-width:500px}
+.card{background:#1c1c1c;padding:20px;border-radius:16px;max-width:600px;margin:14px auto}
 input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px;box-sizing:border-box}
 button{background:#f5c518;font-weight:bold}
-#msg{color:#f5c518}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#222;padding:16px;border-radius:12px;text-align:center}
+.stat b{font-size:24px;color:#f5c518}
+.small{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.paid{background:#22c55e}.done{background:#3b82f6;color:#fff}.cancel{background:#ef4444;color:#fff}
+#msg{color:#f5c518;font-weight:bold}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<h1>ATM Bookings</h1>
-<div id="login" class="card">
-<input id="email" placeholder="Your email">
-<input id="pass" type="password" placeholder="Your password">
+<div class="card" id="loginBox">
+<h2>ATM Admin Login</h2>
+<input id="email" placeholder="Admin email">
+<input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 <p id="msg"></p>
 </div>
+<div id="adminBox" style="display:none">
+<div class="card">
+<h2>Dashboard</h2>
+<div class="row">
+<div class="stat"><b id="sTotal">0</b><br>Bookings</div>
+<div class="stat"><b id="sMoney">GH₵0</b><br>Total money</div>
+<div class="stat"><b id="sToday">0</b><br>Today</div>
+<div class="stat"><b id="sPending">0</b><br>Pending deposit</div>
+</div>
+<input id="search" placeholder="Search name, phone or code" oninput="draw()">
+<button onclick="load()">Refresh</button>
+<button onclick="clearAll()">Clear All Test Bookings</button>
+<button onclick="firebase.auth().signOut()">Logout</button>
+</div>
 <div id="list"></div>
+</div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
-var db=firebase.firestore();
-async function login(){
-try{
-await firebase.auth().signInWithEmailAndPassword(
-document.getElementById("email").value.trim(),
-document.getElementById("pass").value);
-document.getElementById("login").style.display="none";
-load();
-}catch(e){document.getElementById("msg").textContent=e.message;}
+var db=firebase.firestore(),all=[];
+function login(){
+firebase.auth().signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("pass").value)
+.catch(function(e){document.getElementById("msg").textContent=e.message;});
 }
-async function load(){
-var snap=await db.collection("bookings").get();
-var html="";
-snap.forEach(function(doc){
-var b=doc.data();
-html+="<div class='card'><b>"+b.name+"</b> - "+b.phone+"<br>"+b.package+"<br>"+b.date+" at "+b.time+"<br>Total GH₵"+b.total+" | Deposit GH₵"+b.deposit+"<br>"+b.status+"</div>";
+firebase.auth().onAuthStateChanged(function(u){
+document.getElementById("loginBox").style.display=u?"none":"block";
+document.getElementById("adminBox").style.display=u?"block":"none";
+if(u)load();
 });
-document.getElementById("list").innerHTML=html||"<p>No bookings yet</p>";
+async function load(){
+var snap=await db.collection("bookings").get();all=[];
+snap.forEach(function(d){all.push(d.data());});
+draw();
+}
+function draw(){
+var today=new Date().toISOString().split("T")[0],money=0,pending=0,todayCount=0;
+all.forEach(function(b){
+if(b.status!=="Cancelled")money+=Number(b.total||0);
+if(b.status==="Pending Deposit")pending++;
+if(b.date===today&&b.status!=="Cancelled")todayCount++;
+});
+document.getElementById("sTotal").textContent=all.length;
+document.getElementById("sMoney").textContent="GH₵"+money;
+document.getElementById("sToday").textContent=todayCount;
+document.getElementById("sPending").textContent=pending;
+var q=document.getElementById("search").value.trim().toLowerCase();
+var shown=all.filter(function(b){return !q||(b.name+" "+b.phone+" "+b.code).toLowerCase().indexOf(q)>-1;});
+document.getElementById("list").innerHTML=shown.length?shown.map(function(b){
+return "<div class='card'><b>"+b.name+"</b> • "+b.code+"<p>"+b.phone+"<br>"+(b.packageName||b.package)+"<br>"+b.date+" at "+b.time+"<br>Add-ons: "+((b.extras||[]).join(", ")||"None")+"<br>Total GH₵"+b.total+" • Deposit GH₵"+b.deposit+"<br>Status: <b>"+b.status+"</b></p>"
++"<div class='small'><button class='paid' onclick=\"setStatus('"+b.code+"','Deposit Paid')\">Paid</button>"
++"<button class='done' onclick=\"setStatus('"+b.code+"','Completed')\">Done</button>"
++"<button class='cancel' onclick=\"cancelBooking('"+b.code+"','"+b.date+"','"+b.time+"')\">Cancel</button></div></div>";
+}).join(""):"<div class='card'>No bookings found.</div>";
+}
+async function setStatus(code,status){await db.collection("bookings").doc(code).update({status:status});load();}
+async function cancelBooking(code,date,time){
+if(!confirm("Cancel "+code+"?"))return;
+await db.collection("bookings").doc(code).update({status:"Cancelled"});
+await db.collection("slots").doc(date+"_"+time).update({status:"Cancelled"}).catch(function(){});
+load();
+}
+async function clearAll(){
+if(!confirm("Delete ALL bookings and slots?"))return;
+var b=await db.collection("bookings").get(),s=await db.collection("slots").get(),batch=db.batch();
+b.forEach(function(d){batch.delete(d.ref);});s.forEach(function(d){batch.delete(d.ref);});
+await batch.commit();load();
 }
 </script>
 </body>
