@@ -44,14 +44,26 @@ h2{font-size:32px;margin:0 0 8px}
 .card{background:#1c1c1c;border:1px solid #2a2a2a;padding:26px;border-radius:20px;max-width:440px;margin:12px auto;text-align:left;box-shadow:0 10px 30px #0008}
 input,select,button,textarea{width:100%;padding:14px;margin:7px 0;border-radius:11px;border:1px solid #333;background:#111;color:#fff;font-size:16px}
 button{background:var(--brand);color:#000;font-weight:bold;border:0;cursor:pointer}
+button.red{background:#ef4444;color:#fff}
+button.dark{background:#2a2a2a;color:#fff}
 label{display:block;margin-top:12px;color:#ccc;font-size:14px}
 .check{display:block;background:#222;padding:11px;border-radius:10px;margin:6px 0}
 .check input{width:auto}
 details{background:#1c1c1c;padding:17px;border-radius:14px;max-width:620px;margin:10px auto;text-align:left}
 summary{font-weight:bold;color:var(--brand);cursor:pointer}
 #msg,#rmsg,#cmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
-#wa{display:none;text-align:center;background:#25d366;color:#fff;padding:14px;border-radius:11px;text-decoration:none;font-weight:bold}
+#wa{display:none;text-align:center;background:#25d366;color:#fff;padding:14px;border-radius:11px;text-decoration:none;font-weight:bold;margin:7px 0}
+#receipt{display:none;background:#fff;color:#111;border-radius:18px;padding:26px;margin:16px 0;text-align:left}
+#receipt h3{margin:0;color:#111;font-size:24px}
+#receipt .code{font-size:30px;font-weight:bold;letter-spacing:2px;margin:12px 0}
+#receipt p{line-height:1.7;margin:6px 0;color:#333}
+#receipt hr{border:0;border-top:2px dashed #ccc;margin:16px 0}
 footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}footer a{color:var(--brand)}
+@media print{
+body *{visibility:hidden}
+#receipt,#receipt *{visibility:visible}
+#receipt{display:block!important;position:absolute;top:0;left:0;width:100%}
+}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -95,11 +107,15 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <label>Time</label><select id="time"></select>
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
+<div id="receipt"></div>
+<button id="printBtn" class="dark" style="display:none" onclick="window.print()">🧾 Print / Save Receipt</button>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
-<section class="reveal"><h2>Check My Booking</h2><div class="card">
+<section class="reveal"><h2>Check / Cancel Booking</h2><div class="card">
 <label>Booking code</label><input id="ccode" placeholder="ATM-1234">
+<label>Phone used to book</label><input id="cphone" placeholder="055 123 4567">
 <button onclick="checkBooking()">Check Status</button>
+<button class="red" onclick="cancelBooking()">Cancel My Booking</button>
 <p id="cmsg"></p>
 </div></section>
 <section class="reveal"><h2>Questions</h2>
@@ -135,6 +151,7 @@ function notifyTelegram(text){
 fetch("https://api.telegram.org/bot9145848459:AAGk10CVUwWIiyoBaAbhNK2dveq3TZ0CYfw/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:"9148230200",text:text})}).catch(function(){});
 }
 function openPhoto(src){document.getElementById("lightImg").src=src;document.getElementById("lightbox").style.display="flex";}
+function cleanPhone(p){return (p||"").replace(/\D/g,"").slice(-9);}
 function applySettings(){
 document.documentElement.style.setProperty("--brand",S.color||"#f5c518");
 if(S.hero)document.getElementById("heroBox").style.background="linear-gradient(#0009,#000c),url("+S.hero+") center/cover";
@@ -191,21 +208,55 @@ if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date
 await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
 await db.collection("bookings").doc(code).set({code:code,name:name,phone:phone,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
 notifyTelegram("📸 NEW BOOKING!\n\nName: "+name+"\nPhone: "+phone+"\nCode: "+code+"\nPackage: "+pname+"\nDate: "+date+" at "+time+"\nAdd-ons: "+(extras.join(", ")||"None")+"\nTotal: "+S.currency+total+"\nDeposit: "+S.currency+deposit);
-msg.textContent="Thanks "+name+"! Code: "+code+". Pay deposit "+S.currency+deposit+" to MoMo "+S.momo+", then tap WhatsApp below.";
+msg.textContent="✅ Booking received! Screenshot your receipt below.";
+var r=document.getElementById("receipt");
+r.innerHTML="<h3>📸 "+S.bizName+"</h3><p>"+S.location+" • "+S.phone+"</p><hr>"+
+"<p>BOOKING RECEIPT</p><div class='code'>"+code+"</div>"+
+"<p><b>Name:</b> "+name+"<br><b>Phone:</b> "+phone+"<br><b>Package:</b> "+pname+
+"<br><b>Add-ons:</b> "+(extras.join(", ")||"None")+
+"<br><b>Date:</b> "+date+" at "+time+"</p><hr>"+
+"<p><b>Total:</b> "+S.currency+total+"<br><b>Deposit to pay:</b> "+S.currency+deposit+
+"<br><b>MoMo:</b> "+S.momo+"<br><b>Status:</b> Pending Deposit</p><hr>"+
+"<p>Keep this code to check or cancel your booking. Thank you! 🙏</p>";
+r.style.display="block";
+document.getElementById("printBtn").style.display="block";
 var wa=document.getElementById("wa");
 wa.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I am "+name+". Code "+code+". I booked "+pname+" on "+date+" at "+time+". Add-ons: "+(extras.join(", ")||"None")+". Total "+S.currency+total+", deposit "+S.currency+deposit);
 wa.style.display="block";
 }catch(e){msg.textContent="Error: "+e.message;}
 }
+async function getMyBooking(){
+var code=document.getElementById("ccode").value.trim().toUpperCase();
+var phone=document.getElementById("cphone").value.trim();
+var out=document.getElementById("cmsg");
+if(!code||!phone){out.textContent="Enter your code and phone number.";return null;}
+var d=await db.collection("bookings").doc(code).get();
+if(!d.exists){out.textContent="No booking found for "+code;return null;}
+var b=d.data();
+if(cleanPhone(b.phone)!==cleanPhone(phone)){out.textContent="Phone number does not match this booking.";return null;}
+return b;
+}
 async function checkBooking(){
-var code=document.getElementById("ccode").value.trim().toUpperCase(),out=document.getElementById("cmsg");
-if(!code){out.textContent="Enter your code, e.g. ATM-1234";return;}
+var out=document.getElementById("cmsg");
 out.textContent="Checking...";
 try{
-var d=await db.collection("bookings").doc(code).get();
-if(!d.exists){out.textContent="No booking found for "+code;return;}
-var b=d.data();
+var b=await getMyBooking();
+if(!b)return;
 out.textContent=b.name+" • "+b.date+" at "+b.time+" • "+(b.packageName||b.package)+" • Status: "+b.status;
+}catch(e){out.textContent="Error: "+e.message;}
+}
+async function cancelBooking(){
+var out=document.getElementById("cmsg");
+try{
+var b=await getMyBooking();
+if(!b)return;
+if(b.status==="Cancelled"){out.textContent="This booking is already cancelled.";return;}
+if(b.status==="Done"){out.textContent="This shoot is already done, cannot cancel.";return;}
+if(!confirm("Cancel booking "+b.code+" on "+b.date+" at "+b.time+"?"))return;
+await db.collection("bookings").doc(b.code).update({status:"Cancelled"});
+await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time,code:b.code,status:"Cancelled"},{merge:true});
+notifyTelegram("❌ BOOKING CANCELLED\n\nName: "+b.name+"\nPhone: "+b.phone+"\nCode: "+b.code+"\nDate: "+b.date+" at "+b.time);
+out.textContent="✅ Booking "+b.code+" cancelled. That time is now free.";
 }catch(e){out.textContent="Error: "+e.message;}
 }
 async function rate(){
