@@ -131,6 +131,9 @@ firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDom
 var db=firebase.firestore();
 var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 var slideTimer=null;
+function notifyTelegram(text){
+fetch("https://api.telegram.org/bot9145848459:AAGk10CVUwWIiyoBaAbhNK2dveq3TZ0CYfw/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:"9148230200",text:text})}).catch(function(){});
+}
 function openPhoto(src){document.getElementById("lightImg").src=src;document.getElementById("lightbox").style.display="flex";}
 function applySettings(){
 document.documentElement.style.setProperty("--brand",S.color||"#f5c518");
@@ -187,6 +190,7 @@ var slot=await db.collection("slots").doc(slotId).get();
 if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date+" at "+time+" is already booked. Pick another time.";return;}
 await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
 await db.collection("bookings").doc(code).set({code:code,name:name,phone:phone,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
+notifyTelegram("📸 NEW BOOKING!\n\nName: "+name+"\nPhone: "+phone+"\nCode: "+code+"\nPackage: "+pname+"\nDate: "+date+" at "+time+"\nAdd-ons: "+(extras.join(", ")||"None")+"\nTotal: "+S.currency+total+"\nDeposit: "+S.currency+deposit);
 msg.textContent="Thanks "+name+"! Code: "+code+". Pay deposit "+S.currency+deposit+" to MoMo "+S.momo+", then tap WhatsApp below.";
 var wa=document.getElementById("wa");
 wa.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I am "+name+". Code "+code+". I booked "+pname+" on "+date+" at "+time+". Add-ons: "+(extras.join(", ")||"None")+". Total "+S.currency+total+", deposit "+S.currency+deposit);
@@ -207,8 +211,11 @@ out.textContent=b.name+" • "+b.date+" at "+b.time+" • "+(b.packageName||b.pa
 async function rate(){
 var name=document.getElementById("rname").value.trim(),stars=Number(document.getElementById("stars").value),comment=document.getElementById("comment").value.trim();
 if(!name||!comment){document.getElementById("rmsg").textContent="Please add your name and comment.";return;}
-try{await db.collection("reviews").add({name:name,stars:stars,comment:comment,createdAt:new Date().toISOString()});document.getElementById("rmsg").textContent="Thank you for rating us!";loadReviews();}
-catch(e){document.getElementById("rmsg").textContent="Error: "+e.message;}
+try{
+await db.collection("reviews").add({name:name,stars:stars,comment:comment,createdAt:new Date().toISOString()});
+notifyTelegram("⭐ NEW RATING!\n\n"+name+" gave "+"★".repeat(stars)+"\n"+comment);
+document.getElementById("rmsg").textContent="Thank you for rating us!";loadReviews();
+}catch(e){document.getElementById("rmsg").textContent="Error: "+e.message;}
 }
 async function loadReviews(){
 try{var snap=await db.collection("reviews").get(),html="";
