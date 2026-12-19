@@ -33,7 +33,7 @@ button.dark{background:#2a2a2a;color:#fff}
 .booking p{color:#ddd;line-height:1.65;margin:10px 0}
 .booking b.name{font-size:19px}
 .badge{display:inline-block;background:#f5c51822;color:var(--brand);border:1px solid var(--brand);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
-#msg,#loginMsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
+#msg,#loginMsg,#gmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
 #app{display:none}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -43,7 +43,6 @@ button.dark{background:#2a2a2a;color:#fff}
 <body>
 <div class="wrap">
 <nav><b>ATM Photography</b><a href="index.html">View Site</a></nav>
-
 <div class="card" id="loginBox">
 <h1>Admin Login</h1>
 <p class="sub">Login to manage bookings and settings.</p>
@@ -52,7 +51,6 @@ button.dark{background:#2a2a2a;color:#fff}
 <button onclick="login()">Login</button>
 <p id="loginMsg"></p>
 </div>
-
 <div id="app">
 <div class="card">
 <h2>📊 Dashboard</h2>
@@ -69,7 +67,6 @@ button.dark{background:#2a2a2a;color:#fff}
 <button class="dark" onclick="logout()">Logout</button>
 <p id="msg"></p>
 </div>
-
 <div class="card">
 <h2>⚙️ Settings</h2>
 <label>Business name</label><input id="bizName">
@@ -87,113 +84,44 @@ button.dark{background:#2a2a2a;color:#fff}
 <label>About Me text</label><textarea id="about" placeholder="Write about yourself..."></textarea>
 <label>About Me photo link</label><input id="aboutPhoto" placeholder="Paste your photo link">
 <label>Gallery photo links (one per line)</label><textarea id="photos" style="min-height:160px"></textarea>
-<h3>Package 1</h3>
-<input id="p1name"><input id="p1price" type="number"><input id="p1desc">
-<h3>Package 2</h3>
-<input id="p2name"><input id="p2price" type="number"><input id="p2desc">
-<h3>Package 3</h3>
-<input id="p3name"><input id="p3price" type="number"><input id="p3desc">
+<h3>Package 1</h3><input id="p1name"><input id="p1price" type="number"><input id="p1desc">
+<h3>Package 2</h3><input id="p2name"><input id="p2price" type="number"><input id="p2desc">
+<h3>Package 3</h3><input id="p3name"><input id="p3price" type="number"><input id="p3desc">
 <h3>Add-ons</h3>
 <input id="a1name"><input id="a1price" type="number">
 <input id="a2name"><input id="a2price" type="number">
 <input id="a3name"><input id="a3price" type="number">
 <button onclick="saveSettings()">Save Settings</button>
 </div>
-
+<div class="card">
+<h2>🖼️ Client Gallery</h2>
+<p class="sub">Add a client's photos. They view with their booking code.</p>
+<label>Booking code</label><input id="gcode" placeholder="ATM-1234">
+<label>Client name</label><input id="gname" placeholder="Client name">
+<label>Photo links (one per line)</label><textarea id="gphotos" style="min-height:160px" placeholder="Paste photo links, one per line"></textarea>
+<button onclick="saveGallery()">Save Client Gallery</button>
+<button class="dark" onclick="loadGalleryAdmin()">Load Existing Gallery</button>
+<p id="gmsg"></p>
+</div>
 <h2 style="margin:24px 4px 4px">📅 Bookings</h2>
 <div id="bookings"></div>
 </div>
 </div>
-
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore(),auth=firebase.auth();
 var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price"];
 var allBookings=[],firstLoad=true,alertsOn=false;
-
-function beep(){
-try{
-var ctx=new (window.AudioContext||window.webkitAudioContext)();
-[0,250,500].forEach(function(t){
-var o=ctx.createOscillator(),g=ctx.createGain();
-o.connect(g);g.connect(ctx.destination);
-o.frequency.value=880;g.gain.value=.25;
-o.start(ctx.currentTime+t/1000);o.stop(ctx.currentTime+t/1000+.2);
-});
-}catch(e){}
-}
-async function enableAlerts(){
-alertsOn=true;
-if("Notification" in window)await Notification.requestPermission();
-beep();
-if(navigator.vibrate)navigator.vibrate([200,100,200]);
-document.getElementById("msg").textContent="🔔 Live alerts ON. Keep this admin page open.";
-}
-function alertNew(b){
-if(!alertsOn)return;
-beep();
-if(navigator.vibrate)navigator.vibrate([300,100,300,100,300]);
-var text=b.name+" booked "+b.date+" at "+b.time+" ("+b.code+")";
-document.getElementById("msg").textContent="📸 NEW BOOKING! "+text;
-if("Notification" in window&&Notification.permission==="granted"){
-new Notification("📸 New Booking - ATM Photography",{body:text});
-}
-}
-function watchBookings(){
-db.collection("bookings").onSnapshot(function(snap){
-snap.docChanges().forEach(function(ch){
-if(ch.type==="added"&&!firstLoad)alertNew(ch.doc.data());
-});
-firstLoad=false;
-allBookings=[];
-snap.forEach(function(d){allBookings.push(d.data());});
-allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});
-renderBookings();
-});
-}
-
-async function login(){
-try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);}
-catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}
-}
+function beep(){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();[0,250,500].forEach(function(t){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.25;o.start(ctx.currentTime+t/1000);o.stop(ctx.currentTime+t/1000+.2);});}catch(e){}}
+async function enableAlerts(){alertsOn=true;if("Notification" in window)await Notification.requestPermission();beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);document.getElementById("msg").textContent="🔔 Live alerts ON. Keep this admin page open.";}
+function alertNew(b){if(!alertsOn)return;beep();if(navigator.vibrate)navigator.vibrate([300,100,300,100,300]);var text=b.name+" booked "+b.date+" at "+b.time+" ("+b.code+")";document.getElementById("msg").textContent="📸 NEW BOOKING! "+text;if("Notification" in window&&Notification.permission==="granted"){new Notification("📸 New Booking - ATM Photography",{body:text});}}
+function watchBookings(){db.collection("bookings").onSnapshot(function(snap){snap.docChanges().forEach(function(ch){if(ch.type==="added"&&!firstLoad)alertNew(ch.doc.data());});firstLoad=false;allBookings=[];snap.forEach(function(d){allBookings.push(d.data());});allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});renderBookings();});}
+async function login(){try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);}catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}}
 function logout(){auth.signOut();}
-auth.onAuthStateChanged(function(user){
-document.getElementById("loginBox").style.display=user?"none":"block";
-document.getElementById("app").style.display=user?"block":"none";
-if(user){loadSettings();watchBookings();}
-});
-
-async function loadSettings(){
-try{
-var d=await db.collection("settings").doc("site").get();
-if(!d.exists)return;
-var s=d.data();
-fields.forEach(function(f){if(s[f]!==undefined)document.getElementById(f).value=s[f];});
-}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
-}
-async function saveSettings(){
-var s={};
-fields.forEach(function(f){
-var v=document.getElementById(f).value;
-if(f.indexOf("price")>-1)v=Number(v)||0;
-s[f]=v;
-});
-try{
-await db.collection("settings").doc("site").set(s,{merge:true});
-document.getElementById("msg").textContent="✅ Settings saved! Refresh homepage to see changes.";
-window.scrollTo({top:0,behavior:"smooth"});
-}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
-}
-async function loadBookings(){
-try{
-var snap=await db.collection("bookings").get();
-allBookings=[];
-snap.forEach(function(d){allBookings.push(d.data());});
-allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});
-renderBookings();
-document.getElementById("msg").textContent="✅ Refreshed";
-}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
-}
+auth.onAuthStateChanged(function(user){document.getElementById("loginBox").style.display=user?"none":"block";document.getElementById("app").style.display=user?"block":"none";if(user){loadSettings();watchBookings();}});
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(!d.exists)return;var s=d.data();fields.forEach(function(f){if(s[f]!==undefined)document.getElementById(f).value=s[f];});}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function saveSettings(){var s={};fields.forEach(function(f){var v=document.getElementById(f).value;if(f.indexOf("price")>-1)v=Number(v)||0;s[f]=v;});try{await db.collection("settings").doc("site").set(s,{merge:true});document.getElementById("msg").textContent="✅ Settings saved! Refresh homepage to see changes.";window.scrollTo({top:0,behavior:"smooth"});}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function loadBookings(){try{var snap=await db.collection("bookings").get();allBookings=[];snap.forEach(function(d){allBookings.push(d.data());});allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});renderBookings();document.getElementById("msg").textContent="✅ Refreshed";}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
 function renderBookings(){
 var today=new Date().toISOString().split("T")[0];
 var active=allBookings.filter(function(b){return b.status!=="Cancelled";});
@@ -204,35 +132,31 @@ document.getElementById("stPending").textContent=allBookings.filter(function(b){
 var q=document.getElementById("search").value.toLowerCase();
 var list=allBookings.filter(function(b){return !q||(b.name+" "+b.phone+" "+b.code).toLowerCase().indexOf(q)>-1;});
 document.getElementById("bookings").innerHTML=list.map(function(b){
-return "<div class='card booking'>"+
-"<b class='name'>"+b.name+" • "+b.code+"</b><br><br>"+
-"<span class='badge'>"+b.status+"</span>"+
-"<p>"+b.phone+"<br>"+(b.packageName||b.package)+"<br>"+b.date+" at "+b.time+
-"<br>Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+
-"<br>Total GH₵"+b.total+" • Deposit GH₵"+b.deposit+"</p>"+
-"<div class='row'>"+
-"<button class='paid' onclick=\"setStatus('"+b.code+"','Paid','"+b.date+"','"+b.time+"')\">Paid</button>"+
-"<button class='done' onclick=\"setStatus('"+b.code+"','Done','"+b.date+"','"+b.time+"')\">Done</button>"+
-"<button class='cancel' onclick=\"setStatus('"+b.code+"','Cancelled','"+b.date+"','"+b.time+"')\">Cancel</button>"+
-"</div></div>";
+return "<div class='card booking'><b class='name'>"+b.name+" • "+b.code+"</b><br><br><span class='badge'>"+b.status+"</span><p>"+b.phone+"<br>"+(b.packageName||b.package)+"<br>"+b.date+" at "+b.time+"<br>Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br>Total GH₵"+b.total+" • Deposit GH₵"+b.deposit+"</p><div class='row'><button class='paid' onclick=\"setStatus('"+b.code+"','Paid','"+b.date+"','"+b.time+"')\">Paid</button><button class='done' onclick=\"setStatus('"+b.code+"','Done','"+b.date+"','"+b.time+"')\">Done</button><button class='cancel' onclick=\"setStatus('"+b.code+"','Cancelled','"+b.date+"','"+b.time+"')\">Cancel</button></div></div>";
 }).join("")||"<div class='card'>No bookings found.</div>";
 }
-async function setStatus(code,status,date,time){
-try{
-await db.collection("bookings").doc(code).update({status:status});
-await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});
-document.getElementById("msg").textContent=code+" is now "+status;
-}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
+async function setStatus(code,status,date,time){try{await db.collection("bookings").doc(code).update({status:status});await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});document.getElementById("msg").textContent=code+" is now "+status;}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function clearAll(){if(!confirm("Delete ALL bookings?"))return;try{var snap=await db.collection("bookings").get();for(var i=0;i<snap.docs.length;i++)await snap.docs[i].ref.delete();var slots=await db.collection("slots").get();for(var j=0;j<slots.docs.length;j++)await slots.docs[j].ref.delete();document.getElementById("msg").textContent="✅ All bookings cleared.";}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function saveGallery(){
+var code=document.getElementById("gcode").value.trim().toUpperCase();
+var name=document.getElementById("gname").value.trim();
+var photos=document.getElementById("gphotos").value.trim();
+var out=document.getElementById("gmsg");
+if(!code||!photos){out.textContent="Enter code and at least one photo link.";return;}
+try{await db.collection("galleries").doc(code).set({code:code,name:name,photos:photos,updatedAt:new Date().toISOString()});
+out.textContent="✅ Gallery saved for "+code+". Client can view it on homepage.";
+}catch(e){out.textContent="Error: "+e.message;}
 }
-async function clearAll(){
-if(!confirm("Delete ALL bookings?"))return;
-try{
-var snap=await db.collection("bookings").get();
-for(var i=0;i<snap.docs.length;i++)await snap.docs[i].ref.delete();
-var slots=await db.collection("slots").get();
-for(var j=0;j<slots.docs.length;j++)await slots.docs[j].ref.delete();
-document.getElementById("msg").textContent="✅ All bookings cleared.";
-}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
+async function loadGalleryAdmin(){
+var code=document.getElementById("gcode").value.trim().toUpperCase();
+var out=document.getElementById("gmsg");
+if(!code){out.textContent="Enter code first.";return;}
+try{var d=await db.collection("galleries").doc(code).get();
+if(!d.exists){out.textContent="No gallery yet for "+code;return;}
+document.getElementById("gname").value=d.data().name||"";
+document.getElementById("gphotos").value=d.data().photos||"";
+out.textContent="✅ Loaded gallery for "+code;
+}catch(e){out.textContent="Error: "+e.message;}
 }
 </script>
 </body>
