@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ATM Admin</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
@@ -22,11 +23,13 @@ label{display:block;margin-top:9px;color:#ddd}small{color:#bbb}
 <section>
 <div class="card" id="loginBox">
 <h2>🔐 Admin Login</h2>
+<input id="adminEmail" type="email" placeholder="Admin email">
 <input id="adminPass" type="password" placeholder="Admin password">
 <button onclick="login()">Login</button>
 <p id="loginMsg"></p>
 </div>
 <div id="adminArea" style="display:none">
+<button class="dark" onclick="logout()">Logout</button>
 <div class="card">
 <h2>⏰ Tomorrow Reminders</h2>
 <p id="reminderInfo">Checking tomorrow bookings...</p>
@@ -85,14 +88,26 @@ appId:"1:527935286006:web:27222f46d00835b4bd5ad7"
 };
 firebase.initializeApp(firebaseConfig);
 var db=firebase.firestore();
-var ADMIN_PASS="atm2026";
+var auth=firebase.auth();
 var S={bizName:"ATM Photography",tagline:"Book your shoot 📸",location:"Accra",phone:"",whatsapp:"",currency:"GH₵",blocked:"",packages:"Basic|200\nStandard|400\nPremium|700",extras:"Extra outfit|50\nMakeup|150",times:"09:00,11:00,13:00,15:00,17:00",emailService:"",emailTemplate:"",emailPublic:"",paystackKey:"",telegramToken:"",telegramChat:""};
-function login(){
-if(document.getElementById("adminPass").value!==ADMIN_PASS){document.getElementById("loginMsg").textContent="Wrong password.";return;}
+async function login(){
+var email=document.getElementById("adminEmail").value.trim();
+var pass=document.getElementById("adminPass").value;
+document.getElementById("loginMsg").textContent="Logging in...";
+try{await auth.signInWithEmailAndPassword(email,pass);}
+catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}
+}
+function logout(){auth.signOut();}
+auth.onAuthStateChanged(function(user){
+if(user){
 document.getElementById("loginBox").style.display="none";
 document.getElementById("adminArea").style.display="block";
 loadSettings();
+}else{
+document.getElementById("loginBox").style.display="block";
+document.getElementById("adminArea").style.display="none";
 }
+});
 function notifyTelegram(text){
 if(!S.telegramToken||!S.telegramChat)return;
 fetch("https://api.telegram.org/bot"+S.telegramToken+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:S.telegramChat,text:text})});
