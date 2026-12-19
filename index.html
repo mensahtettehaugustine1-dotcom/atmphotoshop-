@@ -137,8 +137,7 @@ emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
 function sendClientEmail(b,subject,lines){
 if(!b||!b.email)return;
 var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
-emailjs.send("service_190b55a","template_pyhi3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
-}
+emailjs.send("service_190b55a","template_pyhl3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
 var PAYSTACK_KEY="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee";
 var currentBooking=null,checkedBooking=null;
 var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
