@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATM Admin</title>
+<style>
+body{font-family:Arial;background:#0d0d0d;color:#fff;padding:20px}
+.card{background:#1c1c1c;padding:16px;border-radius:12px;margin:12px auto;max-width:500px}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px;box-sizing:border-box}
+button{background:#f5c518;font-weight:bold}
+#msg{color:#f5c518}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<h1>ATM Bookings</h1>
+<div id="login" class="card">
+<input id="email" placeholder="Your email">
+<input id="pass" type="password" placeholder="Your password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+<div id="list"></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
+var db=firebase.firestore();
+async function login(){
+try{
+await firebase.auth().signInWithEmailAndPassword(
+document.getElementById("email").value.trim(),
+document.getElementById("pass").value);
+document.getElementById("login").style.display="none";
+load();
+}catch(e){document.getElementById("msg").textContent=e.message;}
+}
+async function load(){
+var snap=await db.collection("bookings").get();
+var html="";
+snap.forEach(function(doc){
+var b=doc.data();
+html+="<div class='card'><b>"+b.name+"</b> - "+b.phone+"<br>"+b.package+"<br>"+b.date+" at "+b.time+"<br>Total GH₵"+b.total+" | Deposit GH₵"+b.deposit+"<br>"+b.status+"</div>";
+});
+document.getElementById("list").innerHTML=html||"<p>No bookings yet</p>";
+}
+</script>
+</body>
+</html>
