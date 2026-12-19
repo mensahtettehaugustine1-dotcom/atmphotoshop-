@@ -332,7 +332,9 @@ user_id:"5v9x0yXQW3_k4sEAe",
 template_params:{to_email:b.email,subject:subject,message:html}
 })
 }).then(function(r){
-document.getElementById("msg").textContent+=" Email status: "+r.status;
+return r.text().then(function(t){
+document.getElementById("msg").textContent+=" Email: "+r.status+" "+t;
+});
 }).catch(function(e){
 document.getElementById("msg").textContent+=" Email error: "+e.message;
 });
