@@ -2,18 +2,19 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATM Admin</title>
+<title>Admin</title>
 <style>
 body{font-family:Arial;background:#0d0d0d;color:#fff;padding:20px}
 .card{background:#1c1c1c;padding:20px;border-radius:16px;max-width:600px;margin:14px auto}
-input,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px;box-sizing:border-box}
+input,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px;box-sizing:border-box}
 button{background:#f5c518;font-weight:bold}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:#222;padding:16px;border-radius:12px;text-align:center}
 .stat b{font-size:24px;color:#f5c518}
 .small{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .paid{background:#22c55e}.done{background:#3b82f6;color:#fff}.cancel{background:#ef4444;color:#fff}
-#msg{color:#f5c518;font-weight:bold}
+#msg,#smsg{color:#f5c518;font-weight:bold}
+label{color:#aaa;font-size:13px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -21,7 +22,7 @@ button{background:#f5c518;font-weight:bold}
 </head>
 <body>
 <div class="card" id="loginBox">
-<h2>ATM Admin Login</h2>
+<h2>Admin Login</h2>
 <input id="email" placeholder="Admin email">
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
@@ -41,32 +42,57 @@ button{background:#f5c518;font-weight:bold}
 <button onclick="clearAll()">Clear All Test Bookings</button>
 <button onclick="firebase.auth().signOut()">Logout</button>
 </div>
+<div class="card">
+<h2>⚙️ Settings</h2>
+<label>Business name</label><input id="bizName">
+<label>Tagline</label><input id="tagline">
+<label>Phone shown on site</label><input id="phone">
+<label>WhatsApp number (233...)</label><input id="whatsapp">
+<label>MoMo number</label><input id="momo">
+<label>Instagram username (no @)</label><input id="instagram">
+<h3>Package 1</h3>
+<input id="p1name" placeholder="Name"><input id="p1price" type="number" placeholder="Price"><input id="p1desc" placeholder="Description">
+<h3>Package 2</h3>
+<input id="p2name" placeholder="Name"><input id="p2price" type="number" placeholder="Price"><input id="p2desc" placeholder="Description">
+<h3>Package 3</h3>
+<input id="p3name" placeholder="Name"><input id="p3price" type="number" placeholder="Price"><input id="p3desc" placeholder="Description">
+<h3>Add-ons</h3>
+<input id="a1name" placeholder="Add-on 1 name"><input id="a1price" type="number" placeholder="Add-on 1 price">
+<input id="a2name" placeholder="Add-on 2 name"><input id="a2price" type="number" placeholder="Add-on 2 price">
+<input id="a3name" placeholder="Add-on 3 name"><input id="a3price" type="number" placeholder="Add-on 3 price">
+<button onclick="saveSettings()">Save Settings</button>
+<p id="smsg"></p>
+</div>
 <div id="list"></div>
 </div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore(),all=[];
-function login(){
-firebase.auth().signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("pass").value)
-.catch(function(e){document.getElementById("msg").textContent=e.message;});
-}
+var defaults={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+function login(){firebase.auth().signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("pass").value).catch(function(e){document.getElementById("msg").textContent=e.message;});}
 firebase.auth().onAuthStateChanged(function(u){
 document.getElementById("loginBox").style.display=u?"none":"block";
 document.getElementById("adminBox").style.display=u?"block":"none";
-if(u)load();
+if(u){load();loadSettings();}
 });
-async function load(){
-var snap=await db.collection("bookings").get();all=[];
-snap.forEach(function(d){all.push(d.data());});
-draw();
+async function loadSettings(){
+var s=defaults;
+try{var d=await db.collection("settings").doc("site").get();if(d.exists)s=Object.assign({},defaults,d.data());}catch(e){}
+Object.keys(defaults).forEach(function(k){document.getElementById(k).value=s[k];});
 }
+async function saveSettings(){
+var s={};
+Object.keys(defaults).forEach(function(k){
+var v=document.getElementById(k).value.trim();
+s[k]=k.indexOf("price")>-1?Number(v):v;
+});
+try{await db.collection("settings").doc("site").set(s);document.getElementById("smsg").textContent="✅ Settings saved. Refresh the main site.";}
+catch(e){document.getElementById("smsg").textContent="Error: "+e.message;}
+}
+async function load(){var snap=await db.collection("bookings").get();all=[];snap.forEach(function(d){all.push(d.data());});draw();}
 function draw(){
 var today=new Date().toISOString().split("T")[0],money=0,pending=0,todayCount=0;
-all.forEach(function(b){
-if(b.status!=="Cancelled")money+=Number(b.total||0);
-if(b.status==="Pending Deposit")pending++;
-if(b.date===today&&b.status!=="Cancelled")todayCount++;
-});
+all.forEach(function(b){if(b.status!=="Cancelled")money+=Number(b.total||0);if(b.status==="Pending Deposit")pending++;if(b.date===today&&b.status!=="Cancelled")todayCount++;});
 document.getElementById("sTotal").textContent=all.length;
 document.getElementById("sMoney").textContent="GH₵"+money;
 document.getElementById("sToday").textContent=todayCount;
@@ -81,18 +107,8 @@ return "<div class='card'><b>"+b.name+"</b> • "+b.code+"<p>"+b.phone+"<br>"+(b
 }).join(""):"<div class='card'>No bookings found.</div>";
 }
 async function setStatus(code,status){await db.collection("bookings").doc(code).update({status:status});load();}
-async function cancelBooking(code,date,time){
-if(!confirm("Cancel "+code+"?"))return;
-await db.collection("bookings").doc(code).update({status:"Cancelled"});
-await db.collection("slots").doc(date+"_"+time).update({status:"Cancelled"}).catch(function(){});
-load();
-}
-async function clearAll(){
-if(!confirm("Delete ALL bookings and slots?"))return;
-var b=await db.collection("bookings").get(),s=await db.collection("slots").get(),batch=db.batch();
-b.forEach(function(d){batch.delete(d.ref);});s.forEach(function(d){batch.delete(d.ref);});
-await batch.commit();load();
-}
+async function cancelBooking(code,date,time){if(!confirm("Cancel "+code+"?"))return;await db.collection("bookings").doc(code).update({status:"Cancelled"});await db.collection("slots").doc(date+"_"+time).update({status:"Cancelled"}).catch(function(){});load();}
+async function clearAll(){if(!confirm("Delete ALL bookings and slots?"))return;var b=await db.collection("bookings").get(),s=await db.collection("slots").get(),batch=db.batch();b.forEach(function(d){batch.delete(d.ref);});s.forEach(function(d){batch.delete(d.ref);});await batch.commit();load();}
 </script>
 </body>
 </html>
