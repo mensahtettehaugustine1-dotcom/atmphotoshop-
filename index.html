@@ -2,29 +2,30 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title id="pageTitle">ATM Photography</title>
+<title>ATM Photography</title>
 <link rel="manifest" href="manifest.json?v=3">
 <meta name="theme-color" content="#0d0d0d">
 <style>
+:root{--brand:#f5c518}
 *{box-sizing:border-box}body{font-family:Arial;margin:0;background:#0d0d0d;color:#fff}
 header{padding:70px 20px;text-align:center;background:linear-gradient(#000a,#000a),url(https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200) center/cover}
-h1{font-size:42px;margin:0;color:#f5c518}
-.btn{display:inline-block;background:#f5c518;color:#000;padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;margin:8px 4px}
-.btn2{background:#222;color:#fff;border:1px solid #f5c518}
+h1{font-size:42px;margin:0;color:var(--brand)}
+.btn{display:inline-block;background:var(--brand);color:#000;padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;margin:8px 4px}
+.btn2{background:#222;color:#fff;border:1px solid var(--brand)}
 section{padding:40px 20px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:auto}
 .grid img{width:100%;height:200px;object-fit:cover;border-radius:12px}
 .card{background:#1c1c1c;padding:24px;border-radius:16px;max-width:420px;margin:12px auto;text-align:left}
 input,select,button,textarea{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
-button{background:#f5c518;font-weight:bold}
+button{background:var(--brand);font-weight:bold}
 label{display:block;margin-top:10px}
 .check{display:block;background:#222;padding:10px;border-radius:9px;margin:6px 0}
 .check input{width:auto}
 details{background:#1c1c1c;padding:16px;border-radius:12px;max-width:600px;margin:10px auto;text-align:left}
-summary{font-weight:bold;color:#f5c518}
-#msg,#rmsg{color:#f5c518;font-weight:bold;text-align:center}
+summary{font-weight:bold;color:var(--brand)}
+#msg,#rmsg{color:var(--brand);font-weight:bold;text-align:center}
 #wa{display:none;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:9px;text-decoration:none;font-weight:bold}
-footer{padding:25px;text-align:center;color:#aaa}footer a{color:#f5c518}
+footer{padding:25px;text-align:center;color:#aaa}footer a{color:var(--brand)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -32,20 +33,11 @@ footer{padding:25px;text-align:center;color:#aaa}footer a{color:#f5c518}
 <body>
 <header>
 <h1 id="bizName">ATM Photography</h1>
-<p id="tagline">Portraits • Events • Weddings in Accra, Ghana</p>
+<p id="tagline"></p>
 <a class="btn" href="#book">Book a Shoot</a>
-<a class="btn btn2" id="igBtn" href="https://instagram.com/atm_5826" target="_blank">Instagram @atm_5826</a>
+<a class="btn btn2" id="igBtn" target="_blank">Instagram</a>
 </header>
-<section><h2>Our Work</h2><div class="grid">
-<img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600">
-<img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=600">
-<img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600">
-<img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600">
-<img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600">
-<img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?w=600">
-<img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600">
-<img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600">
-</div></section>
+<section><h2>Our Work</h2><div class="grid" id="gallery"></div></section>
 <section><h2>Packages</h2><div class="grid" id="packages"></div></section>
 <section id="book"><h2>Book a Shoot</h2><div class="card">
 <label>Full name</label><input id="name" placeholder="Your name">
@@ -53,18 +45,17 @@ footer{padding:25px;text-align:center;color:#aaa}footer a{color:#f5c518}
 <label>Package</label><select id="package"></select>
 <label>Add-ons</label><div id="addons"></div>
 <label>Date</label><input id="date" type="date">
-<label>Time</label>
-<select id="time"><option>09:00</option><option>11:00</option><option>13:00</option><option>15:00</option><option>17:00</option></select>
+<label>Time</label><select id="time"></select>
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
 <section><h2>Questions</h2>
-<details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit to MoMo <span class="momo">0550821570</span>.</p></details>
+<details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit to MoMo <span class="momo"></span>.</p></details>
 <details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed after deposit.</p></details>
 <details><summary>Can I reschedule?</summary><p>Yes, message us on WhatsApp at least 24 hours before your shoot.</p></details>
 <details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days.</p></details>
-<details><summary>Where are you located?</summary><p>Accra, Ghana. We also travel for events and weddings.</p></details>
+<details><summary>Where are you located?</summary><p><span class="loc"></span>. We also travel for events and weddings.</p></details>
 </section>
 <section><h2>Ratings</h2>
 <div id="reviews"></div>
@@ -76,28 +67,33 @@ footer{padding:25px;text-align:center;color:#aaa}footer a{color:#f5c518}
 <button onclick="rate()">Send Rating</button>
 <p id="rmsg"></p>
 </div></section>
-<footer><span id="footName">ATM Photography</span> • Accra • <span id="footPhone">0550821570</span><br><a id="igFoot" href="https://instagram.com/atm_5826" target="_blank">@atm_5826 on Instagram</a></footer>
+<footer><span id="footName"></span> • <span class="loc"></span> • <span id="footPhone"></span><br><a id="igFoot" target="_blank"></a></footer>
 <script>
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 document.getElementById("date").min=new Date().toISOString().split("T")[0];
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore();
-var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",photos:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 function applySettings(){
+document.documentElement.style.setProperty("--brand",S.color||"#f5c518");
 document.title=S.bizName;
 document.getElementById("bizName").textContent=S.bizName;
 document.getElementById("tagline").textContent=S.tagline;
 document.getElementById("footName").textContent=S.bizName;
 document.getElementById("footPhone").textContent=S.phone;
 document.querySelectorAll(".momo").forEach(function(x){x.textContent=S.momo;});
+document.querySelectorAll(".loc").forEach(function(x){x.textContent=S.location;});
 var ig="https://instagram.com/"+S.instagram;
 document.getElementById("igBtn").href=ig;document.getElementById("igBtn").textContent="Instagram @"+S.instagram;
 document.getElementById("igFoot").href=ig;document.getElementById("igFoot").textContent="@"+S.instagram+" on Instagram";
+var photos=(S.photos||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
+document.getElementById("gallery").innerHTML=photos.map(function(p){return "<img src='"+p+"'>";}).join("");
 var packs=[[S.p1name,S.p1price,S.p1desc],[S.p2name,S.p2price,S.p2desc],[S.p3name,S.p3price,S.p3desc]];
-document.getElementById("packages").innerHTML=packs.map(function(p){return "<div class='card'><h3>"+p[0]+"</h3><h2>GH₵"+p[1]+"</h2><p>"+p[2]+"</p></div>";}).join("");
-document.getElementById("package").innerHTML=packs.map(function(p){return "<option value='"+p[1]+"'>"+p[0]+" - GH₵"+p[1]+"</option>";}).join("");
+document.getElementById("packages").innerHTML=packs.map(function(p){return "<div class='card'><h3>"+p[0]+"</h3><h2>"+S.currency+p[1]+"</h2><p>"+p[2]+"</p></div>";}).join("");
+document.getElementById("package").innerHTML=packs.map(function(p){return "<option value='"+p[1]+"'>"+p[0]+" - "+S.currency+p[1]+"</option>";}).join("");
 var adds=[[S.a1name,S.a1price],[S.a2name,S.a2price],[S.a3name,S.a3price]];
-document.getElementById("addons").innerHTML=adds.map(function(a){return "<label class='check'><input type='checkbox' class='extra' value='"+a[1]+"' data-name='"+a[0]+"'> "+a[0]+" +GH₵"+a[1]+"</label>";}).join("");
+document.getElementById("addons").innerHTML=adds.map(function(a){return "<label class='check'><input type='checkbox' class='extra' value='"+a[1]+"' data-name='"+a[0]+"'> "+a[0]+" +"+S.currency+a[1]+"</label>";}).join("");
+document.getElementById("time").innerHTML=(S.times||"09:00").split(",").map(function(t){t=t.trim();return "<option>"+t+"</option>";}).join("");
 }
 async function loadSettings(){
 try{var d=await db.collection("settings").doc("site").get();if(d.exists)S=Object.assign({},S,d.data());}catch(e){}
@@ -117,9 +113,9 @@ var slot=await db.collection("slots").doc(slotId).get();
 if(slot.exists&&slot.data().status!=="Cancelled"){msg.textContent="Sorry, "+date+" at "+time+" is already booked. Pick another time.";return;}
 await db.collection("slots").doc(slotId).set({date:date,time:time,code:code,status:"Booked"});
 await db.collection("bookings").doc(code).set({code:code,name:name,phone:phone,package:pname,packageName:pname,extras:extras,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
-msg.textContent="Thanks "+name+"! Code: "+code+". Pay deposit GH₵"+deposit+" to MoMo "+S.momo+", then tap WhatsApp below.";
+msg.textContent="Thanks "+name+"! Code: "+code+". Pay deposit "+S.currency+deposit+" to MoMo "+S.momo+", then tap WhatsApp below.";
 var wa=document.getElementById("wa");
-wa.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I am "+name+". Code "+code+". I booked "+pname+" on "+date+" at "+time+". Add-ons: "+(extras.join(", ")||"None")+". Total GH₵"+total+", deposit GH₵"+deposit);
+wa.href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I am "+name+". Code "+code+". I booked "+pname+" on "+date+" at "+time+". Add-ons: "+(extras.join(", ")||"None")+". Total "+S.currency+total+", deposit "+S.currency+deposit);
 wa.style.display="block";
 }catch(e){msg.textContent="Error: "+e.message;}
 }
