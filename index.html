@@ -23,8 +23,15 @@ header p{font-size:18px;color:#eee;max-width:520px;line-height:1.5}
 section{padding:55px 20px;text-align:center}
 h2{font-size:32px;margin:0 0 8px}
 .sub{color:#aaa;margin:0 0 28px}
+.reveal{opacity:0;transform:translateY(35px);transition:opacity .8s,transform .8s}
+.reveal.show{opacity:1;transform:none}
 .gallery{display:flex;flex-direction:column;gap:18px;max-width:720px;margin:auto}
 .gallery img{width:100%;border-radius:20px;display:block;box-shadow:0 12px 30px #000a;cursor:pointer}
+.about{max-width:720px;margin:auto;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:24px;overflow:hidden;text-align:left}
+.about img{width:100%;display:block}
+.about div{padding:26px}
+.about h3{color:var(--brand);font-size:26px;margin:0 0 10px}
+.about p{color:#ccc;line-height:1.7}
 #lightbox{display:none;position:fixed;inset:0;z-index:99;background:#000f;align-items:center;justify-content:center;padding:16px}
 #lightbox img{max-width:100%;max-height:92vh;border-radius:14px}
 #lightbox span{position:absolute;top:16px;right:22px;font-size:36px;color:#fff;cursor:pointer}
@@ -54,6 +61,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <b id="navName">ATM Photography</b>
 <div>
 <a href="#work">Work</a>
+<a href="#about">About</a>
 <a href="#book">Book</a>
 <a class="admin" href="admin.html">Admin</a>
 </div>
@@ -66,9 +74,19 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <a class="btn btn2" id="igBtn" target="_blank">Instagram</a>
 </div>
 </header>
-<section id="work"><h2>Our Work</h2><p class="sub">Tap a photo to view full screen</p><div class="gallery" id="gallery"></div></section>
-<section><h2>Packages</h2><p class="sub">Pick what fits your shoot</p><div class="grid" id="packages"></div></section>
-<section id="book"><h2>Book a Shoot</h2><p class="sub">Pick a date, we confirm on WhatsApp</p><div class="card">
+<section id="about" class="reveal"><h2>About Me</h2><p class="sub">The person behind the camera</p>
+<div class="about">
+<img id="aboutImg">
+<div>
+<h3 id="aboutName"></h3>
+<p id="aboutText"></p>
+<p>📍 <span class="loc"></span> &nbsp;•&nbsp; 📸 Portraits, Events & Weddings</p>
+<a class="btn" href="#book">Book With Me</a>
+</div>
+</div></section>
+<section id="work" class="reveal"><h2>Our Work</h2><p class="sub">Tap a photo to view full screen</p><div class="gallery" id="gallery"></div></section>
+<section class="reveal"><h2>Packages</h2><p class="sub">Pick what fits your shoot</p><div class="grid" id="packages"></div></section>
+<section id="book" class="reveal"><h2>Book a Shoot</h2><p class="sub">Pick a date, we confirm on WhatsApp</p><div class="card">
 <label>Full name</label><input id="name" placeholder="Your name">
 <label>Phone / WhatsApp</label><input id="phone" placeholder="055 123 4567">
 <label>Package</label><select id="package"></select>
@@ -79,19 +97,19 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <p id="msg"></p>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
-<section><h2>Check My Booking</h2><div class="card">
+<section class="reveal"><h2>Check My Booking</h2><div class="card">
 <label>Booking code</label><input id="ccode" placeholder="ATM-1234">
 <button onclick="checkBooking()">Check Status</button>
 <p id="cmsg"></p>
 </div></section>
-<section><h2>Questions</h2>
+<section class="reveal"><h2>Questions</h2>
 <details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit to MoMo <span class="momo"></span>.</p></details>
 <details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed after deposit.</p></details>
 <details><summary>Can I reschedule?</summary><p>Yes, message us on WhatsApp at least 24 hours before your shoot.</p></details>
 <details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days.</p></details>
 <details><summary>Where are you located?</summary><p><span class="loc"></span>. We also travel for events and weddings.</p></details>
 </section>
-<section><h2>Ratings</h2><p class="sub">What clients say</p>
+<section class="reveal"><h2>Ratings</h2><p class="sub">What clients say</p>
 <div id="reviews"></div>
 <div class="card">
 <label>Your name</label><input id="rname" placeholder="Your name">
@@ -107,9 +125,11 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <script>
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 document.getElementById("date").min=new Date().toISOString().split("T")[0];
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("show");});},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(x){io.observe(x);});
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore();
-var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 var slideTimer=null;
 function openPhoto(src){document.getElementById("lightImg").src=src;document.getElementById("lightbox").style.display="flex";}
 function applySettings(){
@@ -121,6 +141,8 @@ document.getElementById("navName").textContent=S.bizName;
 document.getElementById("tagline").textContent=S.tagline;
 document.getElementById("footName").textContent=S.bizName;
 document.getElementById("footPhone").textContent=S.phone;
+document.getElementById("aboutName").textContent=S.bizName;
+document.getElementById("aboutText").textContent=S.about||("Welcome to "+S.bizName+"! "+S.tagline+". We capture your best moments with clean, beautiful photos you will love to share. Book your shoot today and let us create something amazing together.");
 document.querySelectorAll(".momo").forEach(function(x){x.textContent=S.momo;});
 document.querySelectorAll(".loc").forEach(function(x){x.textContent=S.location;});
 var ig="https://instagram.com/"+S.instagram;
@@ -128,6 +150,7 @@ document.getElementById("igBtn").href=ig;document.getElementById("igBtn").textCo
 document.getElementById("igFoot").href=ig;document.getElementById("igFoot").textContent="@"+S.instagram+" on Instagram";
 document.getElementById("waFloat").href="https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent("Hello "+S.bizName+", I want to book a shoot");
 var photos=(S.photos||"").split("\n").map(function(x){return x.trim();}).filter(Boolean);
+document.getElementById("aboutImg").src=S.aboutPhoto||photos[0]||S.hero;
 document.getElementById("gallery").innerHTML=photos.map(function(p){return "<img src='"+p+"' onclick=\"openPhoto('"+p+"')\">";}).join("");
 if(photos.length>1){
 var i=0;
