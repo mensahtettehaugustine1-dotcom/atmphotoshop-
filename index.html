@@ -10,9 +10,11 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{font-family:Arial,sans-serif;margin:0;background:#0d0d0d;color:#fff}
 nav{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#0d0d0dee;backdrop-filter:blur(8px);border-bottom:1px solid #222}
-nav b{color:var(--brand);font-size:18px}
-nav a{color:#fff;text-decoration:none;margin-left:14px;font-size:14px}
-nav a.admin{background:var(--brand);color:#000;padding:9px 16px;border-radius:20px;font-weight:bold}
+nav b{color:var(--brand);font-size:16px;white-space:nowrap}
+nav div{display:flex;align-items:center;white-space:nowrap}
+nav a{color:#fff;text-decoration:none;margin-left:12px;font-size:14px;white-space:nowrap}
+nav a.admin{background:var(--brand);color:#000;padding:9px 14px;border-radius:20px;font-weight:bold}
+@media(max-width:560px){nav a:not(.admin){display:none}}
 header{min-height:92vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:70px 20px;background:linear-gradient(#0009,#000c),url(https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200) center/cover}
 h1{font-size:52px;margin:0;color:var(--brand);letter-spacing:1px}
 header p{font-size:18px;color:#eee;max-width:520px;line-height:1.5}
@@ -51,7 +53,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <div>
 <a href="#work">Work</a>
 <a href="#book">Book</a>
-<a class="admin" href="admin.html">Admin Login</a>
+<a class="admin" href="admin.html">Admin</a>
 </div>
 </nav>
 <header id="heroBox">
