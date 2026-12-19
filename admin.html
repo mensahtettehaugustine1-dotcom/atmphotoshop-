@@ -33,6 +33,7 @@ button.dark{background:#2a2a2a;color:#fff}
 .booking p{color:#ddd;line-height:1.65;margin:10px 0}
 .booking b.name{font-size:19px}
 .badge{display:inline-block;background:#f5c51822;color:var(--brand);border:1px solid var(--brand);padding:4px 10px;border-radius:20px;font-size:13px;font-weight:bold}
+.waBtn{display:block;text-align:center;background:#25d366;color:#fff;padding:13px 6px;border-radius:12px;font-weight:bold;text-decoration:none;margin:8px 0;font-size:15px}
 #msg,#loginMsg,#gmsg{color:var(--brand);font-weight:bold;text-align:center;line-height:1.5}
 #app{display:none}
 </style>
@@ -112,6 +113,10 @@ firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDom
 var db=firebase.firestore(),auth=firebase.auth();
 var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price"];
 var allBookings=[],firstLoad=true,alertsOn=false;
+function waLink(b,text){
+var num="233"+(b.phone||"").replace(/\D/g,"").slice(-9);
+return "https://wa.me/"+num+"?text="+encodeURIComponent(text);
+}
 function beep(){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();[0,250,500].forEach(function(t){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.25;o.start(ctx.currentTime+t/1000);o.stop(ctx.currentTime+t/1000+.2);});}catch(e){}}
 async function enableAlerts(){alertsOn=true;if("Notification" in window)await Notification.requestPermission();beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);document.getElementById("msg").textContent="🔔 Live alerts ON. Keep this admin page open.";}
 function alertNew(b){if(!alertsOn)return;beep();if(navigator.vibrate)navigator.vibrate([300,100,300,100,300]);var text=b.name+" booked "+b.date+" at "+b.time+" ("+b.code+")";document.getElementById("msg").textContent="📸 NEW BOOKING! "+text;if("Notification" in window&&Notification.permission==="granted"){new Notification("📸 New Booking - ATM Photography",{body:text});}}
@@ -132,7 +137,17 @@ document.getElementById("stPending").textContent=allBookings.filter(function(b){
 var q=document.getElementById("search").value.toLowerCase();
 var list=allBookings.filter(function(b){return !q||(b.name+" "+b.phone+" "+b.code).toLowerCase().indexOf(q)>-1;});
 document.getElementById("bookings").innerHTML=list.map(function(b){
-return "<div class='card booking'><b class='name'>"+b.name+" • "+b.code+"</b><br><br><span class='badge'>"+b.status+"</span><p>"+b.phone+"<br>"+(b.packageName||b.package)+"<br>"+b.date+" at "+b.time+"<br>Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br>Total GH₵"+b.total+" • Deposit GH₵"+b.deposit+"</p><div class='row'><button class='paid' onclick=\"setStatus('"+b.code+"','Paid','"+b.date+"','"+b.time+"')\">Paid</button><button class='done' onclick=\"setStatus('"+b.code+"','Done','"+b.date+"','"+b.time+"')\">Done</button><button class='cancel' onclick=\"setStatus('"+b.code+"','Cancelled','"+b.date+"','"+b.time+"')\">Cancel</button></div></div>";
+var site=location.origin+location.pathname.replace("admin.html","")+"#myphotos";
+var confirmMsg="Hello "+b.name+" 👋 This is ATM Photography 📸\n\nYour booking is confirmed ✅\nCode: "+b.code+"\nPackage: "+(b.packageName||b.package)+"\nDate: "+b.date+" at "+b.time+"\nTotal: GH₵"+b.total+" | Deposit: GH₵"+b.deposit+"\nStatus: "+b.status+"\n\nPlease come on time. Thank you!";
+var remindMsg="Hello "+b.name+" 👋 Reminder from ATM Photography 📸\n\nYour shoot is on "+b.date+" at "+b.time+"\nCode: "+b.code+"\n\nPlease come on time and bring your outfits. See you soon!";
+var photosMsg="Hello "+b.name+" 🎉 Your photos are ready! 📸\n\nGo to our website, tap My Photos, enter:\nCode: "+b.code+"\nPhone: "+b.phone+"\n\n"+site+"\n\nThank you for choosing ATM Photography 🙏 Please rate us on the website ⭐";
+var payMsg="Hello "+b.name+" 👋 This is ATM Photography 📸\n\nYour booking "+b.code+" on "+b.date+" at "+b.time+" is waiting for deposit GH₵"+b.deposit+" to confirm your slot.\n\nYou can pay online on our website under Check / Pay, or MoMo us. Thank you!";
+return "<div class='card booking'><b class='name'>"+b.name+" • "+b.code+"</b><br><br><span class='badge'>"+b.status+"</span><p>"+b.phone+"<br>"+(b.packageName||b.package)+"<br>"+b.date+" at "+b.time+"<br>Add-ons: "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br>Total GH₵"+b.total+" • Deposit GH₵"+b.deposit+"</p>"+
+"<a class='waBtn' target='_blank' href='"+waLink(b,confirmMsg)+"'>💬 WhatsApp: Confirm Booking</a>"+
+"<a class='waBtn' target='_blank' href='"+waLink(b,payMsg)+"'>💬 WhatsApp: Pay Deposit Reminder</a>"+
+"<a class='waBtn' target='_blank' href='"+waLink(b,remindMsg)+"'>💬 WhatsApp: Shoot Reminder</a>"+
+"<a class='waBtn' target='_blank' href='"+waLink(b,photosMsg)+"'>💬 WhatsApp: Photos Ready</a>"+
+"<div class='row'><button class='paid' onclick=\"setStatus('"+b.code+"','Paid','"+b.date+"','"+b.time+"')\">Paid</button><button class='done' onclick=\"setStatus('"+b.code+"','Done','"+b.date+"','"+b.time+"')\">Done</button><button class='cancel' onclick=\"setStatus('"+b.code+"','Cancelled','"+b.date+"','"+b.time+"')\">Cancel</button></div></div>";
 }).join("")||"<div class='card'>No bookings found.</div>";
 }
 async function setStatus(code,status,date,time){try{await db.collection("bookings").doc(code).update({status:status});await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});document.getElementById("msg").textContent=code+" is now "+status;}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
@@ -144,7 +159,7 @@ var photos=document.getElementById("gphotos").value.trim();
 var out=document.getElementById("gmsg");
 if(!code||!photos){out.textContent="Enter code and at least one photo link.";return;}
 try{await db.collection("galleries").doc(code).set({code:code,name:name,photos:photos,updatedAt:new Date().toISOString()});
-out.textContent="✅ Gallery saved for "+code+". Client can view it on homepage.";
+out.textContent="✅ Gallery saved for "+code+". Now tap Photos Ready WhatsApp on their booking below.";
 }catch(e){out.textContent="Error: "+e.message;}
 }
 async function loadGalleryAdmin(){
