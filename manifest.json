@@ -1,0 +1,16 @@
+{
+  "name": "ATM Photography",
+  "short_name": "ATM",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=512&h=512&fit=crop",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
