@@ -319,11 +319,23 @@ loadReviews();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
 function sendClientEmail(b,subject,lines){
 if(!b||!b.email)return;
 var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
-emailjs.send("service_190b55a","template_pyhi3rq",{to_email:b.email,subject:subject,message:html});
+fetch("https://api.emailjs.com/api/v1.0/email/send",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+service_id:"service_190b55a",
+template_id:"template_pyhi3rq",
+user_id:"5v9x0yXQW3_k4sEAe",
+template_params:{to_email:b.email,subject:subject,message:html}
+})
+}).then(function(r){
+document.getElementById("msg").textContent+=" Email status: "+r.status;
+}).catch(function(e){
+document.getElementById("msg").textContent+=" Email error: "+e.message;
+});
 }
 var _book=book;
 book=async function(){
