@@ -92,6 +92,11 @@ button.dark{background:#2a2a2a;color:#fff}
 <input id="a1name"><input id="a1price" type="number">
 <input id="a2name"><input id="a2price" type="number">
 <input id="a3name"><input id="a3price" type="number">
+<h3>Email & Payment</h3>
+<label>EmailJS Public Key</label><input id="emailPublicKey" value="5v9x0yXQW3_k4sEAe">
+<label>EmailJS Service ID</label><input id="emailServiceId" value="service_190b55a">
+<label>EmailJS Template ID</label><input id="emailTemplateId" value="template_pyhl3rq">
+<label>Paystack Public Key</label><input id="paystackKey" value="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee">
 <button onclick="saveSettings()">Save Settings</button>
 </div>
 <div class="card">
@@ -111,7 +116,7 @@ button.dark{background:#2a2a2a;color:#fff}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore(),auth=firebase.auth();
-var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price"];
+var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price","emailPublicKey","emailServiceId","emailTemplateId","paystackKey"];
 var allBookings=[],firstLoad=true,alertsOn=false;
 function waLink(b,text){
 var num="233"+(b.phone||"").replace(/\D/g,"").slice(-9);
@@ -124,7 +129,7 @@ function watchBookings(){db.collection("bookings").onSnapshot(function(snap){sna
 async function login(){try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);}catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}}
 function logout(){auth.signOut();}
 auth.onAuthStateChanged(function(user){document.getElementById("loginBox").style.display=user?"none":"block";document.getElementById("app").style.display=user?"block":"none";if(user){loadSettings();watchBookings();}});
-async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(!d.exists)return;var s=d.data();fields.forEach(function(f){if(s[f]!==undefined)document.getElementById(f).value=s[f];});}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(!d.exists)return;var s=d.data();fields.forEach(function(f){if(s[f]!==undefined&&s[f]!=="")document.getElementById(f).value=s[f];});}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
 async function saveSettings(){var s={};fields.forEach(function(f){var v=document.getElementById(f).value;if(f.indexOf("price")>-1)v=Number(v)||0;s[f]=v;});try{await db.collection("settings").doc("site").set(s,{merge:true});document.getElementById("msg").textContent="✅ Settings saved! Refresh homepage to see changes.";window.scrollTo({top:0,behavior:"smooth"});}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
 async function loadBookings(){try{var snap=await db.collection("bookings").get();allBookings=[];snap.forEach(function(d){allBookings.push(d.data());});allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});renderBookings();document.getElementById("msg").textContent="✅ Refreshed";}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
 function renderBookings(){
