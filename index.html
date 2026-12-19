@@ -13,7 +13,6 @@ section{padding:40px 20px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:900px;margin:auto}
 .grid img{width:100%;height:200px;object-fit:cover;border-radius:12px}
 .card{background:#1c1c1c;padding:24px;border-radius:16px;max-width:420px;margin:auto;text-align:left}
-.price{border:1px solid #333}
 input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;font-size:16px}
 button{background:#f5c518;font-weight:bold}
 #msg{color:#f5c518;font-weight:bold;text-align:center}
@@ -29,7 +28,6 @@ footer{padding:25px;text-align:center;color:#aaa}
 <p>Portraits • Events • Weddings in Accra, Ghana</p>
 <a class="btn" href="#book">Book a Shoot</a>
 </header>
-
 <section><h2>Our Work</h2><div class="grid">
 <img src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600">
 <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?w=600">
@@ -40,13 +38,11 @@ footer{padding:25px;text-align:center;color:#aaa}
 <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600">
 <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600">
 </div></section>
-
 <section><h2>Packages</h2><div class="grid">
-<div class="card price"><h3>Basic</h3><h2>GH₵500</h2><p>1 hour shoot<br>10 edited photos</p></div>
-<div class="card price"><h3>Standard</h3><h2>GH₵1000</h2><p>2 hours shoot<br>25 edited photos</p></div>
-<div class="card price"><h3>Premium</h3><h2>GH₵2000</h2><p>Half day shoot<br>50 edited photos</p></div>
+<div class="card"><h3>Basic</h3><h2>GH₵500</h2><p>1 hour shoot<br>10 edited photos</p></div>
+<div class="card"><h3>Standard</h3><h2>GH₵1000</h2><p>2 hours shoot<br>25 edited photos</p></div>
+<div class="card"><h3>Premium</h3><h2>GH₵2000</h2><p>Half day shoot<br>50 edited photos</p></div>
 </div></section>
-
 <section id="book"><h2>Book a Shoot</h2><div class="card">
 <input id="name" placeholder="Your name">
 <input id="phone" placeholder="Phone / WhatsApp">
@@ -61,7 +57,6 @@ footer{padding:25px;text-align:center;color:#aaa}
 <p id="msg"></p>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
-
 <footer>ATM Photography • Accra • 0550821570</footer>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
@@ -73,7 +68,7 @@ var total=Number(pkg.value),deposit=total/2,pname=pkg.options[pkg.selectedIndex]
 msg.textContent="Saving...";
 try{
 await db.collection("bookings").add({name:name,phone:phone,package:pname,date:date,time:time,total:total,deposit:deposit,status:"Pending Deposit",createdAt:new Date().toISOString()});
-msg.textContent="Thanks "+name+"! Saved. Deposit: GH₵"+deposit;
+msg.textContent="Thanks "+name+"! Saved. Pay deposit GH₵"+deposit+" to MoMo 0550821570, then tap WhatsApp below.";
 var wa=document.getElementById("wa");
 wa.href="https://wa.me/233550821570?text="+encodeURIComponent("Hello ATM Photography, I am "+name+". I booked "+pname+" on "+date+" at "+time+". Deposit GH₵"+deposit);
 wa.style.display="block";
