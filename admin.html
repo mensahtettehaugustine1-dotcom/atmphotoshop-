@@ -25,7 +25,6 @@ input,textarea,select{width:100%;padding:14px;margin:7px 0;border-radius:12px;bo
 textarea{min-height:110px}
 button{width:100%;padding:15px;margin:8px 0;border-radius:12px;border:0;background:var(--brand);color:#000;font-weight:bold;font-size:16px;cursor:pointer}
 button.dark{background:#2a2a2a;color:#fff}
-button.red{background:#e33;color:#fff}
 .row{display:flex;gap:9px}
 .row button{flex:1;padding:13px 4px}
 .paid{background:#22c55e!important;color:#000!important}
@@ -64,6 +63,7 @@ button.red{background:#e33;color:#fff}
 <div class="stat"><b id="stPending">0</b><span>Pending deposit</span></div>
 </div>
 <input id="search" placeholder="Search name, phone or code" oninput="renderBookings()">
+<button onclick="enableAlerts()">🔔 Enable Live Alerts</button>
 <button onclick="loadBookings()">Refresh</button>
 <button class="dark" onclick="clearAll()">Clear All Test Bookings</button>
 <button class="dark" onclick="logout()">Logout</button>
@@ -87,19 +87,16 @@ button.red{background:#e33;color:#fff}
 <label>About Me text</label><textarea id="about" placeholder="Write about yourself..."></textarea>
 <label>About Me photo link</label><input id="aboutPhoto" placeholder="Paste your photo link">
 <label>Gallery photo links (one per line)</label><textarea id="photos" style="min-height:160px"></textarea>
-
 <h3>Package 1</h3>
 <input id="p1name"><input id="p1price" type="number"><input id="p1desc">
 <h3>Package 2</h3>
 <input id="p2name"><input id="p2price" type="number"><input id="p2desc">
 <h3>Package 3</h3>
 <input id="p3name"><input id="p3price" type="number"><input id="p3desc">
-
 <h3>Add-ons</h3>
 <input id="a1name"><input id="a1price" type="number">
 <input id="a2name"><input id="a2price" type="number">
 <input id="a3name"><input id="a3price" type="number">
-
 <button onclick="saveSettings()">Save Settings</button>
 </div>
 
@@ -112,18 +109,58 @@ button.red{background:#e33;color:#fff}
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore(),auth=firebase.auth();
 var fields=["bizName","tagline","hero","color","currency","location","phone","whatsapp","momo","instagram","times","blocked","about","aboutPhoto","photos","p1name","p1price","p1desc","p2name","p2price","p2desc","p3name","p3price","p3desc","a1name","a1price","a2name","a2price","a3name","a3price"];
-var allBookings=[];
+var allBookings=[],firstLoad=true,alertsOn=false;
+
+function beep(){
+try{
+var ctx=new (window.AudioContext||window.webkitAudioContext)();
+[0,250,500].forEach(function(t){
+var o=ctx.createOscillator(),g=ctx.createGain();
+o.connect(g);g.connect(ctx.destination);
+o.frequency.value=880;g.gain.value=.25;
+o.start(ctx.currentTime+t/1000);o.stop(ctx.currentTime+t/1000+.2);
+});
+}catch(e){}
+}
+async function enableAlerts(){
+alertsOn=true;
+if("Notification" in window)await Notification.requestPermission();
+beep();
+if(navigator.vibrate)navigator.vibrate([200,100,200]);
+document.getElementById("msg").textContent="🔔 Live alerts ON. Keep this admin page open.";
+}
+function alertNew(b){
+if(!alertsOn)return;
+beep();
+if(navigator.vibrate)navigator.vibrate([300,100,300,100,300]);
+var text=b.name+" booked "+b.date+" at "+b.time+" ("+b.code+")";
+document.getElementById("msg").textContent="📸 NEW BOOKING! "+text;
+if("Notification" in window&&Notification.permission==="granted"){
+new Notification("📸 New Booking - ATM Photography",{body:text});
+}
+}
+function watchBookings(){
+db.collection("bookings").onSnapshot(function(snap){
+snap.docChanges().forEach(function(ch){
+if(ch.type==="added"&&!firstLoad)alertNew(ch.doc.data());
+});
+firstLoad=false;
+allBookings=[];
+snap.forEach(function(d){allBookings.push(d.data());});
+allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});
+renderBookings();
+});
+}
 
 async function login(){
-try{
-await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);
-}catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}
+try{await auth.signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("password").value);}
+catch(e){document.getElementById("loginMsg").textContent="Error: "+e.message;}
 }
 function logout(){auth.signOut();}
 auth.onAuthStateChanged(function(user){
 document.getElementById("loginBox").style.display=user?"none":"block";
 document.getElementById("app").style.display=user?"block":"none";
-if(user){loadSettings();loadBookings();}
+if(user){loadSettings();watchBookings();}
 });
 
 async function loadSettings(){
@@ -147,7 +184,6 @@ document.getElementById("msg").textContent="✅ Settings saved! Refresh homepage
 window.scrollTo({top:0,behavior:"smooth"});
 }catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
 }
-
 async function loadBookings(){
 try{
 var snap=await db.collection("bookings").get();
@@ -155,6 +191,7 @@ allBookings=[];
 snap.forEach(function(d){allBookings.push(d.data());});
 allBookings.sort(function(a,b){return (b.date+b.time).localeCompare(a.date+a.time);});
 renderBookings();
+document.getElementById("msg").textContent="✅ Refreshed";
 }catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
 }
 function renderBookings(){
@@ -164,11 +201,8 @@ document.getElementById("stBookings").textContent=allBookings.length;
 document.getElementById("stMoney").textContent="GH₵"+active.reduce(function(s,b){return s+(Number(b.total)||0);},0);
 document.getElementById("stToday").textContent=allBookings.filter(function(b){return b.date===today;}).length;
 document.getElementById("stPending").textContent=allBookings.filter(function(b){return b.status==="Pending Deposit";}).length;
-
 var q=document.getElementById("search").value.toLowerCase();
-var list=allBookings.filter(function(b){
-return !q||(b.name+" "+b.phone+" "+b.code).toLowerCase().indexOf(q)>-1;
-});
+var list=allBookings.filter(function(b){return !q||(b.name+" "+b.phone+" "+b.code).toLowerCase().indexOf(q)>-1;});
 document.getElementById("bookings").innerHTML=list.map(function(b){
 return "<div class='card booking'>"+
 "<b class='name'>"+b.name+" • "+b.code+"</b><br><br>"+
@@ -188,7 +222,6 @@ try{
 await db.collection("bookings").doc(code).update({status:status});
 await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});
 document.getElementById("msg").textContent=code+" is now "+status;
-loadBookings();
 }catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
 }
 async function clearAll(){
@@ -199,7 +232,6 @@ for(var i=0;i<snap.docs.length;i++)await snap.docs[i].ref.delete();
 var slots=await db.collection("slots").get();
 for(var j=0;j<slots.docs.length;j++)await slots.docs[j].ref.delete();
 document.getElementById("msg").textContent="✅ All bookings cleared.";
-loadBookings();
 }catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
 }
 </script>
