@@ -1,22 +1,21 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATM Photography</title>
+<title>ATM Photography V3</title>
 <style>
 body{font-family:Arial;margin:0;background:#111;color:#fff;text-align:center}
 header{padding:40px 20px}
-section{padding:20px}
 .card{background:#222;padding:20px;border-radius:12px;max-width:400px;margin:auto}
 input,select,button{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:0;font-size:16px}
 button{background:#f5c518;font-weight:bold}
 #msg{color:#f5c518;font-weight:bold}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<header><h1>ATM Photography</h1><p>Accra, Ghana</p></header>
-<section>
+<header><h1>ATM Photography</h1><p>Accra, Ghana</p><p>V3</p></header>
 <h2>Book a Shoot</h2>
 <div class="card">
 <input id="name" placeholder="Your name">
@@ -31,21 +30,36 @@ button{background:#f5c518;font-weight:bold}
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
 </div>
-</section>
 <script>
-function book(){
+firebase.initializeApp({
+apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",
+authDomain:"atm-studio-82790.firebaseapp.com",
+projectId:"atm-studio-82790",
+storageBucket:"atm-studio-82790.firebasestorage.app",
+messagingSenderId:"527935286006",
+appId:"1:527935286006:web:27222f46d00835b4bd5ad7",
+measurementId:"G-Y8P36CLLYV"
+});
+var db=firebase.firestore();
+async function book(){
 var name=document.getElementById("name").value.trim();
 var phone=document.getElementById("phone").value.trim();
 var pkg=document.getElementById("package");
 var date=document.getElementById("date").value;
 var time=document.getElementById("time").value;
 var msg=document.getElementById("msg");
-if(!name||!phone||!date||!time){
-msg.textContent="Please fill name, phone, date and time.";
-return;
-}
-var deposit=Math.round(Number(pkg.value)/2);
-msg.textContent="Thanks "+name+"! Booked for "+date+" at "+time+". Deposit: GH₵"+deposit;
+if(!name||!phone||!date||!time){msg.textContent="Please fill name, phone, date and time.";return;}
+var total=Number(pkg.value);
+var deposit=total/2;
+msg.textContent="Saving...";
+try{
+await db.collection("bookings").add({
+name:name,phone:phone,package:pkg.options[pkg.selectedIndex].text,
+date:date,time:time,total:total,deposit:deposit,
+status:"Pending Deposit",createdAt:new Date().toISOString()
+});
+msg.textContent="Thanks "+name+"! Saved. Deposit: GH₵"+deposit;
+}catch(e){msg.textContent="Error: "+e.message;}
 }
 </script>
 </body>
