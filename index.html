@@ -133,7 +133,7 @@ document.getElementById("rdate").min=new Date().toISOString().split("T")[0];
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("show");});},{threshold:.12});
 document.querySelectorAll(".reveal").forEach(function(x){io.observe(x);});
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
-  firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LcsbksuAAAAAEgHJSSqO_KFXNgBIWBZoSVnxJOu'), true);
+  firebase.appCheck().activate(new  firebase.appCheck.ReCaptchaEnterpriseProvider('6LcsbksuAAAAAEgHJSSq0_KFXNgBIWBZoSVnxJ0u'), true);
 var db=firebase.firestore();
 emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
 function sendClientEmail(b,subject,lines){
