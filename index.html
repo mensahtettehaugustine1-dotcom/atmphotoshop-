@@ -48,5 +48,22 @@ label{font-weight:bold}
 <button onclick="book()">Book Now</button>
 <p id="msg"></p>
 </section>
+<script>
+function book(){
+var name=document.getElementById("name").value.trim();
+var phone=document.getElementById("phone").value.trim();
+var pkg=document.getElementById("package");
+var date=document.getElementById("date").value;
+var time=document.getElementById("time").value;
+var msg=document.getElementById("msg");
+if(!name||!phone||!date||!time){
+msg.textContent="Please fill name, phone, date and time.";
+return;
+}
+var total=Number(pkg.value);
+var deposit=Math.round(total/2);
+msg.textContent="Thanks "+name+"! "+pkg.options[pkg.selectedIndex].text+" on "+date+" at "+time+". Deposit: GH₵"+deposit;
+}
+</script>
 </body>
 </html>
