@@ -317,5 +317,59 @@ document.getElementById("reviews").innerHTML=html||"<p>No ratings yet. Be the fi
 }
 loadReviews();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+emailjs.init({publicKey:"5v9x0yXQW3_k4sEAe"});
+function sendClientEmail(b,subject,lines){
+if(!b||!b.email)return;
+var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
+emailjs.send("service_190b55a","template_pyhi3rq",{to_email:b.email,subject:subject,message:html});
+}
+var _book=book;
+book=async function(){
+var before=currentBooking?currentBooking.code:"";
+await _book();
+var b=currentBooking;
+if(b&&b.code!==before){
+sendClientEmail(b,"📸 Booking Received - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Thank you for booking with <b>"+S.bizName+"</b>!","","<b>Code:</b> "+b.code,"<b>Date:</b> "+b.date+" at "+b.time,"<b>Package:</b> "+b.packageName,"<b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None"),"<b>Total:</b> "+S.currency+b.total,"<b>Deposit:</b> "+S.currency+b.deposit,"","Please pay the deposit on our website to confirm your slot. Keep your code safe.","<b>"+S.bizName+"</b> • "+S.phone]);
+}
+};
+var _reschedule=rescheduleBooking;
+rescheduleBooking=async function(){
+await _reschedule();
+var b=checkedBooking;
+if(b&&b.date===document.getElementById("rdate").value){
+sendClientEmail(b,"🔄 Booking Rescheduled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking has been rescheduled.","","<b>Code:</b> "+b.code,"<b>New date:</b> "+b.date+" at "+b.time,"","<b>"+S.bizName+"</b> • "+S.phone]);
+}
+};
+var _cancel=cancelBooking;
+cancelBooking=async function(){
+var code=document.getElementById("ccode").value.trim().toUpperCase();
+await _cancel();
+if(document.getElementById("cmsg").textContent.indexOf("cancelled")>-1){
+var d=await db.collection("bookings").doc(code).get();
+if(d.exists){var b=d.data();
+sendClientEmail(b,"❌ Booking Cancelled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking <b>"+b.code+"</b> on "+b.date+" at "+b.time+" has been cancelled.","","<b>"+S.bizName+"</b> • "+S.phone]);
+}}
+};
+var _pay=payDeposit;
+payDeposit=function(b){
+_pay(b);
+if(!b)return;
+var tries=0;
+var iv=setInterval(async function(){
+tries++;
+try{
+var d=await db.collection("bookings").doc(b.code).get();
+if(d.exists&&d.data().status==="Paid"){
+clearInterval(iv);
+var x=d.data();
+sendClientEmail(x,"✅ Deposit Paid - "+x.code+" | "+S.bizName,["Hello "+x.name+",","","✅ Your deposit is paid and your shoot is CONFIRMED!","","<b>Code:</b> "+x.code,"<b>Date:</b> "+x.date+" at "+x.time,"<b>Package:</b> "+x.packageName,"<b>Deposit paid:</b> "+S.currency+x.deposit,"<b>Balance:</b> "+S.currency+(x.total-x.deposit),"","See you there! 📸","<b>"+S.bizName+"</b> • "+S.phone]);
+}
+}catch(e){}
+if(tries>24)clearInterval(iv);
+},5000);
+};
+</script>
 </body>
 </html>
