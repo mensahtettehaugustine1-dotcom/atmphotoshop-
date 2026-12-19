@@ -47,6 +47,7 @@ input,select,button,textarea{width:100%;padding:14px;margin:7px 0;border-radius:
 button{background:var(--brand);color:#000;font-weight:bold;border:0;cursor:pointer}
 button.red{background:#ef4444;color:#fff}
 button.dark{background:#2a2a2a;color:#fff}
+button.blue{background:#3b82f6;color:#fff}
 button.green{background:#22c55e;color:#000;display:none}
 label{display:block;margin-top:12px;color:#ccc;font-size:14px}
 .check{display:block;background:#222;padding:11px;border-radius:10px;margin:6px 0}
@@ -76,7 +77,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <section id="book" class="reveal"><h2>Book a Shoot</h2><p class="sub">Pick a date, pay deposit online</p><div class="card">
 <label>Full name</label><input id="name" placeholder="Your name">
 <label>Phone / WhatsApp</label><input id="phone" placeholder="055 123 4567">
-<label>Email (for payment receipt)</label><input id="email" type="email" placeholder="you@email.com">
+<label>Email (for confirmation)</label><input id="email" type="email" placeholder="you@email.com">
 <label>Package</label><select id="package"></select>
 <label>Add-ons</label><div id="addons"></div>
 <label>Date</label><input id="date" type="date">
@@ -88,11 +89,14 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <button id="printBtn" class="dark" style="display:none" onclick="window.print()">🧾 Print / Save Receipt</button>
 <a id="wa" target="_blank">Send to WhatsApp</a>
 </div></section>
-<section class="reveal"><h2>Check / Cancel / Pay</h2><div class="card">
+<section class="reveal"><h2>Check / Reschedule / Pay</h2><div class="card">
 <label>Booking code</label><input id="ccode" placeholder="ATM-1234">
 <label>Phone used to book</label><input id="cphone" placeholder="055 123 4567">
 <button onclick="checkBooking()">Check Status</button>
 <button id="cpayBtn" class="green" onclick="payDeposit(checkedBooking)">💳 Pay Deposit Online</button>
+<label>New date (to reschedule)</label><input id="rdate" type="date">
+<label>New time</label><select id="rtime"></select>
+<button class="blue" onclick="rescheduleBooking()">🔄 Reschedule My Booking</button>
 <button class="red" onclick="cancelBooking()">Cancel My Booking</button>
 <p id="cmsg"></p>
 </div></section>
@@ -107,7 +111,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <section class="reveal"><h2>Questions</h2>
 <details><summary>How do I book?</summary><p>Pick a package, date and time above, then pay the deposit online or to MoMo <span class="momo"></span>.</p></details>
 <details><summary>How much is the deposit?</summary><p>Half of the total. Your slot is confirmed after deposit.</p></details>
-<details><summary>Can I reschedule?</summary><p>Yes, message us on WhatsApp at least 24 hours before your shoot.</p></details>
+<details><summary>Can I reschedule?</summary><p>Yes, use Check / Reschedule above with your code and phone, at least 24 hours before your shoot.</p></details>
 <details><summary>When do I get my photos?</summary><p>Edited photos are delivered within 3 to 5 days in My Photos above.</p></details>
 <details><summary>Where are you located?</summary><p><span class="loc"></span>. We also travel for events and weddings.</p></details>
 </section>
@@ -123,6 +127,7 @@ footer{padding:30px;text-align:center;color:#aaa;border-top:1px solid #222}foote
 <script>
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 document.getElementById("date").min=new Date().toISOString().split("T")[0];
+document.getElementById("rdate").min=new Date().toISOString().split("T")[0];
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add("show");});},{threshold:.12});
 document.querySelectorAll(".reveal").forEach(function(x){io.observe(x);});
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
@@ -157,13 +162,15 @@ document.getElementById("packages").innerHTML=packs.map(function(p){return "<div
 document.getElementById("package").innerHTML=packs.map(function(p){return "<option value='"+p[1]+"'>"+p[0]+" - "+S.currency+p[1]+"</option>";}).join("");
 var adds=[[S.a1name,S.a1price],[S.a2name,S.a2price],[S.a3name,S.a3price]];
 document.getElementById("addons").innerHTML=adds.map(function(a){return "<label class='check'><input type='checkbox' class='extra' value='"+a[1]+"' data-name='"+a[0]+"'> "+a[0]+" +"+S.currency+a[1]+"</label>";}).join("");
-document.getElementById("time").innerHTML=(S.times||"09:00").split(",").map(function(t){t=t.trim();return "<option>"+t+"</option>";}).join("");
+var timeOpts=(S.times||"09:00").split(",").map(function(t){t=t.trim();return "<option>"+t+"</option>";}).join("");
+document.getElementById("time").innerHTML=timeOpts;
+document.getElementById("rtime").innerHTML=timeOpts;
 }
 async function loadSettings(){try{var d=await db.collection("settings").doc("site").get();if(d.exists)S=Object.assign({},S,d.data());}catch(e){}applySettings();}
 loadSettings();
 function showReceipt(b){
 var r=document.getElementById("receipt");
-r.innerHTML="<h3>📸 "+S.bizName+"</h3><p>"+S.location+" • "+S.phone+"</p><hr><p>BOOKING RECEIPT</p><div class='code'>"+b.code+"</div><p><b>Name:</b> "+b.name+"<br><b>Phone:</b> "+b.phone+"<br><b>Package:</b> "+b.packageName+"<br><b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br><b>Date:</b> "+b.date+" at "+b.time+"</p><hr><p><b>Total:</b> "+S.currency+b.total+"<br><b>Deposit:</b> "+S.currency+b.deposit+"<br><b>Status:</b> "+b.status+(b.payRef?"<br><b>Payment ref:</b> "+b.payRef:"")+"</p><hr><p>Keep this code to check, pay, cancel or view your photos. Thank you! 🙏</p>";
+r.innerHTML="<h3>📸 "+S.bizName+"</h3><p>"+S.location+" • "+S.phone+"</p><hr><p>BOOKING RECEIPT</p><div class='code'>"+b.code+"</div><p><b>Name:</b> "+b.name+"<br><b>Phone:</b> "+b.phone+"<br><b>Package:</b> "+b.packageName+"<br><b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None")+"<br><b>Date:</b> "+b.date+" at "+b.time+"</p><hr><p><b>Total:</b> "+S.currency+b.total+"<br><b>Deposit:</b> "+S.currency+b.deposit+"<br><b>Status:</b> "+b.status+(b.payRef?"<br><b>Payment ref:</b> "+b.payRef:"")+"</p><hr><p>Keep this code to check, pay, reschedule or view your photos. Thank you! 🙏</p>";
 r.style.display="block";document.getElementById("printBtn").style.display="block";
 }
 function payDeposit(b){
@@ -224,6 +231,29 @@ try{var b=await getMyBooking();if(!b)return;checkedBooking=b;
 out.textContent=b.name+" • "+b.date+" at "+b.time+" • "+(b.packageName||b.package)+" • Status: "+b.status;
 var pb=document.getElementById("cpayBtn");
 if(b.status==="Pending Deposit"){pb.textContent="💳 Pay Deposit "+S.currency+b.deposit+" Online";pb.style.display="block";}else pb.style.display="none";
+}catch(e){out.textContent="Error: "+e.message;}
+}
+async function rescheduleBooking(){
+var out=document.getElementById("cmsg");
+var newDate=document.getElementById("rdate").value;
+var newTime=document.getElementById("rtime").value;
+if(!newDate||!newTime){out.textContent="Pick a new date and time first.";return;}
+try{
+var b=await getMyBooking();if(!b)return;
+if(b.status==="Cancelled"||b.status==="Done"){out.textContent="This booking cannot be rescheduled. Status: "+b.status;return;}
+if(b.date===newDate&&b.time===newTime){out.textContent="That is already your date and time.";return;}
+var blocked=(S.blocked||"").split(",").map(function(x){return x.trim();});
+if(blocked.indexOf(newDate)>-1){out.textContent="Sorry, we are closed on "+newDate+". Pick another date.";return;}
+var newSlotId=newDate+"_"+newTime;
+var slot=await db.collection("slots").doc(newSlotId).get();
+if(slot.exists&&slot.data().status!=="Cancelled"&&slot.data().code!==b.code){out.textContent="Sorry, "+newDate+" at "+newTime+" is already booked. Pick another time.";return;}
+if(!confirm("Move booking "+b.code+" from "+b.date+" "+b.time+" to "+newDate+" "+newTime+"?"))return;
+await db.collection("slots").doc(b.date+"_"+b.time).set({date:b.date,time:b.time,code:b.code,status:"Cancelled"},{merge:true});
+await db.collection("slots").doc(newSlotId).set({date:newDate,time:newTime,code:b.code,status:"Booked"});
+await db.collection("bookings").doc(b.code).update({date:newDate,time:newTime});
+notifyTelegram("🔄 BOOKING RESCHEDULED\n\nName: "+b.name+"\nPhone: "+b.phone+"\nCode: "+b.code+"\nFrom: "+b.date+" at "+b.time+"\nTo: "+newDate+" at "+newTime);
+out.textContent="✅ Rescheduled! "+b.code+" is now "+newDate+" at "+newTime;
+checkedBooking=Object.assign({},b,{date:newDate,time:newTime});
 }catch(e){out.textContent="Error: "+e.message;}
 }
 async function cancelBooking(){
