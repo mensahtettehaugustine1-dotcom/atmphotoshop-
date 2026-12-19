@@ -46,6 +46,7 @@ label{color:#aaa;font-size:13px}
 <h2>⚙️ Settings</h2>
 <label>Business name</label><input id="bizName">
 <label>Tagline</label><input id="tagline">
+<label>Hero photo link (top background)</label><input id="hero">
 <label>Brand color</label><input id="color" type="color">
 <label>Currency</label><input id="currency">
 <label>Location</label><input id="location">
@@ -54,6 +55,7 @@ label{color:#aaa;font-size:13px}
 <label>MoMo number</label><input id="momo">
 <label>Instagram username (no @)</label><input id="instagram">
 <label>Booking times (comma separated)</label><input id="times">
+<label>Blocked dates (comma separated, e.g. 2026-12-25,2026-12-26)</label><input id="blocked">
 <label>Gallery photo links (one per line)</label><textarea id="photos" rows="8"></textarea>
 <h3>Package 1</h3>
 <input id="p1name" placeholder="Name"><input id="p1price" type="number" placeholder="Price"><input id="p1desc" placeholder="Description">
@@ -73,7 +75,7 @@ label{color:#aaa;font-size:13px}
 <script>
 firebase.initializeApp({apiKey:"AIzaSyAkjdEsWqUsxbgqaY65Iedrs6ZIQM_8SP4",authDomain:"atm-studio-82790.firebaseapp.com",projectId:"atm-studio-82790",storageBucket:"atm-studio-82790.firebasestorage.app",messagingSenderId:"527935286006",appId:"1:527935286006:web:27222f46d00835b4bd5ad7"});
 var db=firebase.firestore(),all=[],CUR="GH₵";
-var defaults={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",photos:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600\nhttps://images.unsplash.com/photo-1531384441138-2736e62e0919?w=600\nhttps://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600\nhttps://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600\nhttps://images.unsplash.com/photo-1519741497674-611481863552?w=600\nhttps://images.unsplash.com/photo-1606800052052-a08af7148866?w=600\nhttps://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600\nhttps://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
+var defaults={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600\nhttps://images.unsplash.com/photo-1531384441138-2736e62e0919?w=600\nhttps://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600\nhttps://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=600\nhttps://images.unsplash.com/photo-1519741497674-611481863552?w=600\nhttps://images.unsplash.com/photo-1606800052052-a08af7148866?w=600\nhttps://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600\nhttps://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
 function login(){firebase.auth().signInWithEmailAndPassword(document.getElementById("email").value.trim(),document.getElementById("pass").value).catch(function(e){document.getElementById("msg").textContent=e.message;});}
 firebase.auth().onAuthStateChanged(function(u){
 document.getElementById("loginBox").style.display=u?"none":"block";
