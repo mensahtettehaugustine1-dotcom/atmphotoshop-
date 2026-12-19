@@ -138,6 +138,7 @@ function sendClientEmail(b,subject,lines){
 if(!b||!b.email)return;
 var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
 emailjs.send("service_190b55a","template_pyhl3rq",{to_email:b.email,subject:subject,message:html}).catch(function(e){console.log("Email error",e);});
+}
 var PAYSTACK_KEY="pk_test_2228e76db2b0ebe9ca79467a47c18ffe9fe116ee";
 var currentBooking=null,checkedBooking=null;
 var S={bizName:"ATM Photography",tagline:"Portraits • Events • Weddings in Accra, Ghana",hero:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=1200",color:"#f5c518",currency:"GH₵",location:"Accra, Ghana",phone:"0550821570",whatsapp:"233550821570",momo:"0550821570",instagram:"atm_5826",times:"09:00,11:00,13:00,15:00,17:00",blocked:"",photos:"",about:"",aboutPhoto:"",p1name:"Basic",p1price:500,p1desc:"1 hour shoot, 10 edited photos",p2name:"Standard",p2price:1000,p2desc:"2 hours shoot, 25 edited photos",p3name:"Premium",p3price:2000,p3desc:"Half day shoot, 50 edited photos",a1name:"Extra outfit",a1price:100,a2name:"Makeup",a2price:150,a3name:"Drone shots",a3price:200};
@@ -315,74 +316,6 @@ snap.forEach(function(d){var r=d.data();html+="<div class='card'><b>"+"★".repe
 document.getElementById("reviews").innerHTML=html||"<p>No ratings yet. Be the first.</p>";}catch(e){}
 }
 loadReviews();
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script>
-function sendClientEmail(b,subject,lines){
-if(!b||!b.email)return;
-var html="<div style='font-family:Arial;font-size:16px;line-height:1.7'>"+lines.join("<br>")+"</div>";
-fetch("https://api.emailjs.com/api/v1.0/email/send",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({
-service_id:"service_190b55a",
-template_id:"template_pyhl3rq",
-user_id:"5v9x0yXQW3_k4sEAe",
-template_params:{to_email:b.email,subject:subject,message:html}
-})
-}).then(function(r){
-return r.text().then(function(t){
-document.getElementById("msg").textContent+=" Email: "+r.status+" "+t;
-});
-}).catch(function(e){
-document.getElementById("msg").textContent+=" Email error: "+e.message;
-});
-}
-var _book=book;
-book=async function(){
-var before=currentBooking?currentBooking.code:"";
-await _book();
-var b=currentBooking;
-if(b&&b.code!==before){
-sendClientEmail(b,"📸 Booking Received - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Thank you for booking with <b>"+S.bizName+"</b>!","","<b>Code:</b> "+b.code,"<b>Date:</b> "+b.date+" at "+b.time,"<b>Package:</b> "+b.packageName,"<b>Add-ons:</b> "+((b.extras&&b.extras.length)?b.extras.join(", "):"None"),"<b>Total:</b> "+S.currency+b.total,"<b>Deposit:</b> "+S.currency+b.deposit,"","Please pay the deposit on our website to confirm your slot. Keep your code safe.","<b>"+S.bizName+"</b> • "+S.phone]);
-}
-};
-var _reschedule=rescheduleBooking;
-rescheduleBooking=async function(){
-await _reschedule();
-var b=checkedBooking;
-if(b&&b.date===document.getElementById("rdate").value){
-sendClientEmail(b,"🔄 Booking Rescheduled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking has been rescheduled.","","<b>Code:</b> "+b.code,"<b>New date:</b> "+b.date+" at "+b.time,"","<b>"+S.bizName+"</b> • "+S.phone]);
-}
-};
-var _cancel=cancelBooking;
-cancelBooking=async function(){
-var code=document.getElementById("ccode").value.trim().toUpperCase();
-await _cancel();
-if(document.getElementById("cmsg").textContent.indexOf("cancelled")>-1){
-var d=await db.collection("bookings").doc(code).get();
-if(d.exists){var b=d.data();
-sendClientEmail(b,"❌ Booking Cancelled - "+b.code+" | "+S.bizName,["Hello "+b.name+",","","Your booking <b>"+b.code+"</b> on "+b.date+" at "+b.time+" has been cancelled.","","<b>"+S.bizName+"</b> • "+S.phone]);
-}}
-};
-var _pay=payDeposit;
-payDeposit=function(b){
-_pay(b);
-if(!b)return;
-var tries=0;
-var iv=setInterval(async function(){
-tries++;
-try{
-var d=await db.collection("bookings").doc(b.code).get();
-if(d.exists&&d.data().status==="Paid"){
-clearInterval(iv);
-var x=d.data();
-sendClientEmail(x,"✅ Deposit Paid - "+x.code+" | "+S.bizName,["Hello "+x.name+",","","✅ Your deposit is paid and your shoot is CONFIRMED!","","<b>Code:</b> "+x.code,"<b>Date:</b> "+x.date+" at "+x.time,"<b>Package:</b> "+x.packageName,"<b>Deposit paid:</b> "+S.currency+x.deposit,"<b>Balance:</b> "+S.currency+(x.total-x.deposit),"","See you there! 📸","<b>"+S.bizName+"</b> • "+S.phone]);
-}
-}catch(e){}
-if(tries>24)clearInterval(iv);
-},5000);
-};
 </script>
 </body>
 </html>
