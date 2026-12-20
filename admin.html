@@ -162,7 +162,23 @@ return "<div class='card booking'><b class='name'>"+b.name+" • "+b.code+"</b><
 "<div class='row'><button class='paid' onclick=\"setStatus('"+b.code+"','Paid','"+b.date+"','"+b.time+"')\">Paid</button><button class='done' onclick=\"setStatus('"+b.code+"','Done','"+b.date+"','"+b.time+"')\">Done</button><button class='cancel' onclick=\"setStatus('"+b.code+"','Cancelled','"+b.date+"','"+b.time+"')\">Cancel</button></div></div>";
 }).join("")||"<div class='card'>No bookings found.</div>";
 }
-async function setStatus(code,status,date,time){try{await db.collection("bookings").doc(code).update({status:status});await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});document.getElementById("msg").textContent=code+" is now "+status;}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
+async function setStatus(code,status,date,time){
+try{
+await db.collection("bookings").doc(code).update({status:status});
+await db.collection("slots").doc(date+"_"+time).set({date:date,time:time,code:code,status:status==="Cancelled"?"Cancelled":"Booked"},{merge:true});
+document.getElementById("msg").textContent=code+" is now "+status;
+if(status==="Cancelled"){
+var b=allBookings.find(function(x){return x.code===code;});
+if(b&&b.email&&window.emailjs){
+try{
+emailjs.init(S.emailPublicKey||document.getElementById("emailPublicKey").value);
+await emailjs.send(S.emailServiceId||document.getElementById("emailServiceId").value,S.emailTemplateId||document.getElementById("emailTemplateId").value,{to_email:b.email,to_name:b.name,subject:"Booking Cancelled - "+b.code+" | ATM Photography",message:"Hello "+b.name+",\n\nYour booking has been cancelled.\n\nCode: "+b.code+"\nDate: "+b.date+" at "+b.time+"\nPackage: "+(b.packageName||b.package)+"\n\nIf this was a mistake, please contact us on WhatsApp.\nATM Photography"});
+document.getElementById("msg").textContent=code+" cancelled and email sent.";
+}catch(e2){document.getElementById("msg").textContent=code+" cancelled, but email failed: "+e2.message;}
+}
+}
+}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}
+} 
 async function clearAll(){if(!confirm("Delete ALL bookings?"))return;try{var snap=await db.collection("bookings").get();for(var i=0;i<snap.docs.length;i++)await snap.docs[i].ref.delete();var slots=await db.collection("slots").get();for(var j=0;j<slots.docs.length;j++)await slots.docs[j].ref.delete();document.getElementById("msg").textContent="✅ All bookings cleared.";}catch(e){document.getElementById("msg").textContent="Error: "+e.message;}}
 async function saveGallery(){
 var code=document.getElementById("gcode").value.trim().toUpperCase();
